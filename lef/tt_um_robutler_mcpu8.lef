@@ -1,0 +1,241 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO tt_um_robutler_mcpu8
+  CLASS BLOCK ;
+  FOREIGN tt_um_robutler_mcpu8 ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 70.380 BY 51.680 ;
+  PIN VPWR
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met3 ;
+        RECT 2.760 9.020 67.620 10.020 ;
+    END
+    PORT
+      LAYER met3 ;
+        RECT 2.760 30.780 67.620 31.780 ;
+    END
+  END VPWR
+  PIN VGND
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met3 ;
+        RECT 2.760 19.900 67.620 20.900 ;
+    END
+    PORT
+      LAYER met3 ;
+        RECT 2.760 41.660 67.620 42.660 ;
+    END
+  END VGND
+  PIN clk
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 2.910 70.380 3.210 ;
+    END
+  END clk
+  PIN rst_n
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 5.630 70.380 5.930 ;
+    END
+  END rst_n
+  PIN ui_in[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 8.350 70.380 8.650 ;
+    END
+  END ui_in[0]
+  PIN ui_in[1]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 11.070 70.380 11.370 ;
+    END
+  END ui_in[1]
+  PIN ui_in[2]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 13.790 70.380 14.090 ;
+    END
+  END ui_in[2]
+  PIN ui_in[3]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 16.510 70.380 16.810 ;
+    END
+  END ui_in[3]
+  PIN ui_in[4]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 19.230 70.380 19.530 ;
+    END
+  END ui_in[4]
+  PIN ui_in[5]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 21.950 70.380 22.250 ;
+    END
+  END ui_in[5]
+  PIN ui_in[6]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 24.670 70.380 24.970 ;
+    END
+  END ui_in[6]
+  PIN ui_in[7]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 27.390 70.380 27.690 ;
+    END
+  END ui_in[7]
+  PIN uo_out[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 30.110 70.380 30.410 ;
+    END
+  END uo_out[0]
+  PIN uo_out[1]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 32.830 70.380 33.130 ;
+    END
+  END uo_out[1]
+  PIN uo_out[2]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 35.550 70.380 35.850 ;
+    END
+  END uo_out[2]
+  PIN uo_out[3]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 38.270 70.380 38.570 ;
+    END
+  END uo_out[3]
+  PIN uo_out[4]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 40.990 70.380 41.290 ;
+    END
+  END uo_out[4]
+  PIN uo_out[5]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 43.710 70.380 44.010 ;
+    END
+  END uo_out[5]
+  PIN uo_out[6]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 46.430 70.380 46.730 ;
+    END
+  END uo_out[6]
+  PIN uo_out[7]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+        RECT 69.380 49.150 70.380 49.450 ;
+    END
+  END uo_out[7]
+  OBS
+      LAYER li1 ;
+        RECT 0.000 0.000 70.380 51.680 ;
+      LAYER met1 ;
+        RECT 0.000 0.000 70.380 51.680 ;
+      LAYER met2 ;
+        RECT 0.000 0.000 70.380 51.680 ;
+      LAYER met3 ;
+        RECT 0.000 0.000 70.380 2.610 ;
+        RECT 0.000 3.510 70.380 5.330 ;
+        RECT 0.000 6.230 70.380 8.050 ;
+        RECT 0.000 10.320 70.380 10.770 ;
+        RECT 0.000 8.950 2.460 10.320 ;
+        RECT 67.920 8.950 70.380 10.320 ;
+        RECT 0.000 11.670 70.380 13.490 ;
+        RECT 0.000 14.390 70.380 16.210 ;
+        RECT 0.000 17.110 70.380 18.930 ;
+        RECT 0.000 21.200 70.380 21.650 ;
+        RECT 0.000 19.830 2.460 21.200 ;
+        RECT 67.920 19.830 70.380 21.200 ;
+        RECT 0.000 22.550 70.380 24.370 ;
+        RECT 0.000 25.270 70.380 27.090 ;
+        RECT 0.000 27.990 70.380 29.810 ;
+        RECT 0.000 32.080 70.380 32.530 ;
+        RECT 0.000 30.710 2.460 32.080 ;
+        RECT 67.920 30.710 70.380 32.080 ;
+        RECT 0.000 33.430 70.380 35.250 ;
+        RECT 0.000 36.150 70.380 37.970 ;
+        RECT 0.000 38.870 70.380 40.690 ;
+        RECT 0.000 42.960 70.380 43.410 ;
+        RECT 0.000 41.590 2.460 42.960 ;
+        RECT 67.920 41.590 70.380 42.960 ;
+        RECT 0.000 44.310 70.380 46.130 ;
+        RECT 0.000 47.030 70.380 48.850 ;
+        RECT 0.000 49.750 70.380 51.680 ;
+        RECT 0.000 48.850 69.080 49.750 ;
+        RECT 0.000 46.130 69.080 47.030 ;
+        RECT 0.000 43.410 69.080 44.310 ;
+        RECT 0.000 40.690 69.080 41.360 ;
+        RECT 0.000 41.360 2.460 41.590 ;
+        RECT 67.920 41.360 69.080 41.590 ;
+        RECT 0.000 37.970 69.080 38.870 ;
+        RECT 0.000 35.250 69.080 36.150 ;
+        RECT 0.000 32.530 69.080 33.430 ;
+        RECT 0.000 29.810 69.080 30.480 ;
+        RECT 0.000 30.480 2.460 30.710 ;
+        RECT 67.920 30.480 69.080 30.710 ;
+        RECT 0.000 27.090 69.080 27.990 ;
+        RECT 0.000 24.370 69.080 25.270 ;
+        RECT 0.000 21.650 69.080 22.550 ;
+        RECT 0.000 18.930 69.080 19.600 ;
+        RECT 0.000 19.600 2.460 19.830 ;
+        RECT 67.920 19.600 69.080 19.830 ;
+        RECT 0.000 16.210 69.080 17.110 ;
+        RECT 0.000 13.490 69.080 14.390 ;
+        RECT 0.000 10.770 69.080 11.670 ;
+        RECT 0.000 8.050 69.080 8.720 ;
+        RECT 0.000 8.720 2.460 8.950 ;
+        RECT 67.920 8.720 69.080 8.950 ;
+        RECT 0.000 5.330 69.080 6.230 ;
+        RECT 0.000 2.610 69.080 3.510 ;
+  END
+END tt_um_robutler_mcpu8
+END LIBRARY

@@ -1,0 +1,27 @@
+MCPU8 (tt_um_robutler_mcpu8)
+Copyright 2026 Robutler
+
+The CPU in src/project.v is a modified version of mcpu6bit by Tim Böscke (cpldcpu):
+
+  https://github.com/cpldcpu/tinytapeout_mcpu6bit at commit 00391389b4fad66dee946ee6791907ac182aa1ce
+  licence: Apache-2.0 (the repository's LICENSE; the same text as LICENSE here)
+
+mcpu6bit is the 6-bit version of MCPU, the minimal CPU Tim Böscke designed in 2001 for a 32-macrocell CPLD
+(https://github.com/cpldcpu/MCPU). No file of the MCPU repository is included here; the test programs are written for
+this project.
+
+Changes made to mcpu6bit (src/project.v says the same):
+  - the widths of the original MCPU: 8-bit accumulator and data, 6-bit address and program counter;
+  - a two-phase bus with a phase flip-flop, so that the outputs are selected by a register and never by the clock;
+  - the carry flag on uo[6] in the address phase;
+  - the Tiny Tapeout micro tile ports (clk, rst_n, ui_in, uo_out).
+
+This project was started from the Tiny Tapeout digital template.
+
+  https://github.com/TinyTapeout/ttsky-verilog-template at commit a42e6662fab316e93b4e26399e21d41664a460b7
+  for shuttle ttsky26e (Tiny Tapeout SKY 26e, sky130A)
+  template licence: Apache-2.0 (see LICENSE)
+
+Hardened by REDA: gds/tt_um_robutler_mcpu8.gds, lef/tt_um_robutler_mcpu8.lef and gl/tt_um_robutler_mcpu8.v are that
+layout, its LEF and its powered gate-level netlist. Tiny Tapeout's custom GDS action (.github/workflows/gds.yaml) takes
+them as they are: nothing is built again from src/, which holds the RTL the layout was made from.

@@ -1,0 +1,56 @@
+# Tiny Tapeout project information
+project:
+  title:        "MCPU8: 8-bit CPU with the memory on the pins"  # Project title
+  author:       "Robutler"  # Your name
+  discord:      ""  # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  description:  "MCPU (NOR, ADD, STA, JCC), an 8-bit accumulator CPU whose 64-byte memory is served over the pins by the demo board"  # One line description of what your project does
+  language:     "Verilog"  # other examples include SystemVerilog, Amaranth, VHDL, etc
+  clock_hz:     10000000  # Clock frequency in Hz (or 0 if not applicable)
+
+  # How many tiles your design occupies? A single tile is about 167x108 uM.
+  tiles: "micro"  # A micro tile (clk, rst_n, ui_in, uo_out only), placed inside a container project
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_robutler_mcpu8"
+
+  # List your project's source files here.
+  # Source files must be in ./src and you must list each source file separately, one per line.
+  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  source_files:
+    - "project.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
+pinout:
+  # Inputs
+  ui[0]: "D0: memory data in (mem[A] in the address phase)"
+  ui[1]: "D1: memory data in (mem[A] in the address phase)"
+  ui[2]: "D2: memory data in (mem[A] in the address phase)"
+  ui[3]: "D3: memory data in (mem[A] in the address phase)"
+  ui[4]: "D4: memory data in (mem[A] in the address phase)"
+  ui[5]: "D5: memory data in (mem[A] in the address phase)"
+  ui[6]: "D6: memory data in (mem[A] in the address phase)"
+  ui[7]: "D7: memory data in (mem[A] in the address phase)"
+
+  # Outputs
+  uo[0]: "A0 (address phase) / ACC0 (data phase)"
+  uo[1]: "A1 (address phase) / ACC1 (data phase)"
+  uo[2]: "A2 (address phase) / ACC2 (data phase)"
+  uo[3]: "A3 (address phase) / ACC3 (data phase)"
+  uo[4]: "A4 (address phase) / ACC4 (data phase)"
+  uo[5]: "A5 (address phase) / ACC5 (data phase)"
+  uo[6]: "C: carry (address phase) / ACC6 (data phase)"
+  uo[7]: "WR: store to A (address phase) / ACC7 (data phase)"
+
+  # Bidirectional pins
+  uio[0]: ""
+  uio[1]: ""
+  uio[2]: ""
+  uio[3]: ""
+  uio[4]: ""
+  uio[5]: ""
+  uio[6]: ""
+  uio[7]: ""
+
+# Do not change!
+yaml_version: 6
