@@ -4,7 +4,8 @@
 
 A Tiny Tapeout micro tile holding a complete 8-bit CPU: MCPU by Tim Böscke, with four instructions (NOR, ADD, STA, JCC), an 8-bit accumulator with carry and a 6-bit program counter. Its 64-byte memory is served over the pins by the demo board's RP2040, so loading a program is writing 64 bytes and pulsing reset. The datasheet has the bus, a MicroPython host loop and expected results.
 
-Designed with REDA on Robutler (https://robutler.ai). The layout is REDA's own and is submitted as a custom GDS.
+Designed with REDA on Robutler (https://robutler.ai). The layout is REDA's own and is submitted as a custom GDS. Setup and hold are met at 10 ns at the ss, tt and ff corners in
+REDA's timing (extracted parasitics with crosstalk), and the gate-level tests pass with REDA's SDF delays at each corner.
 
 - Datasheet: [docs/info.md](docs/info.md)
 - Design: [src/project.v](src/project.v)
