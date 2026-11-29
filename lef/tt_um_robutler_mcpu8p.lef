@@ -2,9 +2,9 @@ VERSION 5.7 ;
   NOWIREEXTENSIONATPIN ON ;
   DIVIDERCHAR "/" ;
   BUSBITCHARS "[]" ;
-MACRO tt_um_robutler_mcpu8
+MACRO tt_um_robutler_mcpu8p
   CLASS BLOCK ;
-  FOREIGN tt_um_robutler_mcpu8 ;
+  FOREIGN tt_um_robutler_mcpu8p ;
   ORIGIN 0.000 0.000 ;
   SIZE 70.380 BY 51.680 ;
   PIN VPWR
@@ -237,5 +237,5 @@ MACRO tt_um_robutler_mcpu8
         RECT 0.000 5.330 69.080 6.230 ;
         RECT 0.000 2.610 69.080 3.510 ;
   END
-END tt_um_robutler_mcpu8
+END tt_um_robutler_mcpu8p
 END LIBRARY
