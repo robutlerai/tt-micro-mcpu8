@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "MCPU8+: 8-bit CPU with the memory on the pins"  # Project title
+  title:        "MCPU8 DAC: 8-bit CPU with a sigma-delta DAC"  # Project title
   author:       "Robutler"  # Your name
   discord:      ""  # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "MCPU (NOR, ADD, STA, JCC) plus AND, XOR, RCR and LDI behind a prefix byte, an 8-bit accumulator CPU whose 64-byte memory is served over the pins by the demo board"  # One line description of what your project does
+  description:  "MCPU (NOR, ADD, STA, JCC), an 8-bit accumulator CPU whose 64-byte memory is served over the pins by the demo board, with a sigma-delta DAC on its own pin"  # One line description of what your project does
   language:     "Verilog"  # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     10000000  # Clock frequency in Hz (or 0 if not applicable)
 
@@ -11,7 +11,7 @@ project:
   tiles: "micro"  # A micro tile (clk, rst_n, ui_in, uo_out only), placed inside a container project
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_robutler_mcpu8p"
+  top_module:  "tt_um_robutler_mcpu8dac"
 
   # List your project's source files here.
   # Source files must be in ./src and you must list each source file separately, one per line.
@@ -33,14 +33,14 @@ pinout:
   ui[7]: "D7: memory data in (mem[A] in the address phase)"
 
   # Outputs
-  uo[0]: "A0 (address phase) / ACC0 (data phase)"
+  uo[0]: "A0 (address phase) / ACC0 (data phase) / ACC7 (store phase)"
   uo[1]: "A1 (address phase) / ACC1 (data phase)"
   uo[2]: "A2 (address phase) / ACC2 (data phase)"
   uo[3]: "A3 (address phase) / ACC3 (data phase)"
   uo[4]: "A4 (address phase) / ACC4 (data phase)"
   uo[5]: "A5 (address phase) / ACC5 (data phase)"
-  uo[6]: "C: carry (address phase) / ACC6 (data phase)"
-  uo[7]: "WR: store to A (address phase) / ACC7 (data phase)"
+  uo[6]: "WR: store to A (address phase) / ACC6 (data phase)"
+  uo[7]: "DAC: pulse-density output (every phase)"
 
   # Bidirectional pins
   uio[0]: ""

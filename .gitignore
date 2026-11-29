@@ -11,3 +11,7 @@ test/sim_build
 test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
+test/melody_pdm.bin
+test/melody.wav
+test/melody-spectrogram.png
+test/melody_pitch.txt

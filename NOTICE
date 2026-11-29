@@ -1,4 +1,4 @@
-MCPU8+ (tt_um_robutler_mcpu8p)
+MCPU8 DAC (tt_um_robutler_mcpu8dac)
 Copyright 2026 Robutler
 
 The CPU in src/project.v is a modified version of mcpu6bit by Tim Böscke (cpldcpu):
@@ -13,8 +13,8 @@ this project.
 Changes made to mcpu6bit (src/project.v says the same):
   - the widths of the original MCPU: 8-bit accumulator and data, 6-bit address and program counter;
   - a two-phase bus with a phase flip-flop, so that the outputs are selected by a register and never by the clock;
-  - the carry flag on uo[6] in the address phase;
-  - four more instructions behind the prefix byte 0xBF: AND, XOR, RCR (rotate right through carry) and LDI;
+  - a first-order sigma-delta DAC loaded by STA 63, with its output on uo[7]; the bus on uo[6:0], with acc[7] of a store
+    shown in a third phase;
   - the Tiny Tapeout micro tile ports (clk, rst_n, ui_in, uo_out).
 
 This project was started from the Tiny Tapeout digital template.
@@ -23,6 +23,6 @@ This project was started from the Tiny Tapeout digital template.
   for shuttle ttsky26e (Tiny Tapeout SKY 26e, sky130A)
   template licence: Apache-2.0 (see LICENSE)
 
-Hardened by REDA: gds/tt_um_robutler_mcpu8p.gds, lef/tt_um_robutler_mcpu8p.lef and gl/tt_um_robutler_mcpu8p.v are that
+Hardened by REDA: gds/tt_um_robutler_mcpu8dac.gds, lef/tt_um_robutler_mcpu8dac.lef and gl/tt_um_robutler_mcpu8dac.v are that
 layout, its LEF and its powered gate-level netlist. Tiny Tapeout's custom GDS action (.github/workflows/gds.yaml) takes
 them as they are: nothing is built again from src/, which holds the RTL the layout was made from.

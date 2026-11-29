@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: © 2026 Robutler
 # SPDX-License-Identifier: Apache-2.0
 #
-# Tests for tt_um_robutler_mcpu8p (MCPU8+). The test plays the host exactly as the RP2040 on the demo board would: it drives the
-# clock by hand, serves a 64-byte memory on ui in each address phase and takes the accumulator into memory in each data
-# phase after a store. The same tests run on the RTL (make) and on the hardened gate-level netlist (make GATES=yes).
+# Tests for tt_um_robutler_mcpu8dac. The test plays the host exactly as the RP2040 on the demo board would: it drives the
+# clock by hand, serves a 64-byte memory on ui in each address phase and, after a store, takes acc[6:0] from the data
+# phase and acc[7] from the store phase into memory. On every clock it also checks uo[7], the DAC output, against a model
+# of the DAC's registers. The same tests run on the RTL (make) and on the hardened gate-level netlist (make GATES=yes).
 
 import os
 
@@ -14,23 +15,14 @@ GL = os.environ.get("GATES") == "yes"
 HALF = 50  # ns: a 10 MHz clock if it ran free
 
 NOR, ADD, STA, JCC = 0x00, 0x40, 0x80, 0xC0
-X = 0xBF  # the prefix (the byte that was STA 63); the next byte is {xop, a}
-AND, XOR, RCR, LDI = "AND", "XOR", "RCR", "LDI"
-XOP = {AND: 0x00, XOR: 0x40, RCR: 0x80, LDI: 0xC0}
 ZERO, ALLONE, ONE = 0x3D, 0x3E, 0x3F  # constants every program keeps at the top of memory
 
 
 def assemble(prog, data):
-    """prog: list of (op, address); an op of AND, XOR, RCR or LDI takes two bytes, the prefix X then {xop, a}.
-    data: {address: byte}. Returns the 64-byte memory image."""
-    mem, i = [0] * 64, 0
-    for op, a in prog:
-        if op in XOP:
-            mem[i], mem[i + 1] = X, XOP[op] | (a & 0x3F)
-            i += 2
-        else:
-            mem[i] = op | (a & 0x3F)
-            i += 1
+    """prog: list of (op, address); data: {address: byte}. Returns the 64-byte memory image."""
+    mem = [0] * 64
+    for i, (op, a) in enumerate(prog):
+        mem[i] = op | (a & 0x3F)
     for a, v in data.items():
         mem[a] = v & 0xFF
     mem[ZERO], mem[ALLONE], mem[ONE] = 0x00, 0xFF, 0x01
@@ -82,15 +74,38 @@ def fib_image():
 
 
 class Host:
-    """The memory and the clock, as the demo board's RP2040 runs them."""
+    """The memory and the clock, as the demo board's RP2040 runs them, plus a model of the DAC checked on every clock."""
 
     def __init__(self, dut):
         self.dut, self.mem, self.stores, self.fetch = dut, [0] * 64, [], []
+        self.dac = self.sig = self.pdm = 0
+        self.ones = 0  # uo[7] samples that were 1 since the last count_from()
+        self.n = 0  # clocks since reset was released
+        self.loads = []  # (clock, value) of each DAC load
+        self.record = None  # a bytearray: uo[7] of every clock, when set
 
-    async def pulse(self):
+    async def pulse(self, load=None, reset=False):
+        """One clock. load: the value the DAC takes at this edge (the end of the store phase of STA 63)."""
         await Timer(HALF, unit="ns")
         self.dut.clk.value = 1
-        await Timer(HALF, unit="ns")
+        if reset:
+            self.dac = self.sig = self.pdm = 0
+        else:
+            t = self.sig + self.dac
+            self.sig, self.pdm = t & 0xFF, t >> 8
+            if load is not None:
+                self.dac = load
+        await Timer(HALF - 1, unit="ns")  # sampled late in the high half: the gate-level models' unit delays add up
+        got = int(self.dut.uo_out.value) >> 7
+        assert got == self.pdm, f"uo[7] = {got}, the DAC model says {self.pdm} (dac {self.dac}, sig {self.sig})"
+        self.ones += got
+        if not reset:
+            self.n += 1
+            if load is not None:
+                self.loads.append((self.n, load))
+            if self.record is not None:
+                self.record.append(got)
+        await Timer(1, unit="ns")
         self.dut.clk.value = 0
 
     async def reset(self):
@@ -98,25 +113,30 @@ class Host:
         self.dut.ui_in.value = 0
         self.dut.rst_n.value = 0
         for _ in range(3):
-            await self.pulse()
+            await self.pulse(reset=True)
         self.dut.rst_n.value = 1
         self.stores, self.fetch = [], []
+        self.n, self.loads = 0, []
         await Timer(HALF, unit="ns")
 
     async def step(self):
-        """One CPU step: an address phase, then a data phase. Returns the address shown."""
+        """One CPU step: an address phase, a data phase and, for a store, a store phase. Returns the address shown."""
         v = int(self.dut.uo_out.value)
-        adr, wr = v & 0x3F, v >> 7
+        adr, wr = v & 0x3F, (v >> 6) & 1
         self.fetch.append(adr)
         self.dut.ui_in.value = self.mem[adr]
         await self.pulse()
-        await Timer(1, unit="ns")
-        acc = int(self.dut.uo_out.value)
+        acc = int(self.dut.uo_out.value) & 0x7F
         if wr:
+            await self.pulse()
+            v = int(self.dut.uo_out.value)
+            assert v & 0x7E == 0, f"store phase shows {v:#04x}: only uo[7] and uo[0] may be set"
+            acc |= (v & 1) << 7
             self.mem[adr] = acc
             self.stores.append((adr, acc))
-        await self.pulse()
-        await Timer(1, unit="ns")
+            await self.pulse(load=acc if adr == 63 else None)
+        else:
+            await self.pulse()
         return adr
 
     async def run_until(self, halt, limit=5000):
@@ -128,18 +148,22 @@ class Host:
                 return n
         raise AssertionError(f"no halt at {halt} within {limit} steps; last fetches {self.fetch[-8:]}")
 
+    async def clocks(self, n):
+        """n clocks with the CPU halted in a JCC loop (taken: address phase, data phase, same address)."""
+        for _ in range(n // 2):
+            await self.step()
+
 
 @cocotb.test()
 async def test_reset_state(dut):
-    """After reset: address phase, address 0, no write, carry clear; then the data phase shows a zero accumulator."""
+    """After reset: address phase, address 0, no write, DAC output 0; then the data phase shows a zero accumulator."""
     h = Host(dut)
     await h.reset()
     assert int(dut.uo_out.value) == 0x00, f"address phase after reset shows {int(dut.uo_out.value):#04x}"
     h.mem = [0x80 | 0x10] + [0] * 63  # STA 0x10
     dut.ui_in.value = h.mem[0]
     await h.pulse()
-    await Timer(1, unit="ns")
-    assert int(dut.uo_out.value) == 0x00, "data phase after reset: accumulator not 0"
+    assert int(dut.uo_out.value) == 0x00, "data phase after reset: accumulator not 0 or DAC output not 0"
 
 
 @cocotb.test()
@@ -197,128 +221,108 @@ async def test_instructions(dut):
     assert 7 not in h.fetch, f"the skipped STA at 7 was fetched: {h.fetch}"
 
 
-async def run_prog(dut, prog, data, halt, limit=400):
+def dac_image(v):
+    """Loads v into the DAC (STA 63) and halts at 4."""
+    return assemble([(NOR, ALLONE), (ADD, 0x20), (STA, 63), (JCC, 4), (JCC, 4)], {0x20: v}), 4
+
+
+@cocotb.test()
+async def test_dac_density(dut):
+    """STA 63 loads the DAC: any 256 consecutive clocks then hold exactly that many ones on uo[7]."""
     h = Host(dut)
-    h.mem = assemble(prog, data)
-    await h.reset()
-    await h.run_until(halt, limit=limit)
-    return h
-
-
-@cocotb.test()
-async def test_and_xor(dut):
-    """AND and XOR with a memory operand; C is kept by both (set by an ADD before, seen by a JCC after)."""
-    prog = [
-        (NOR, ALLONE),  # 0     acc = 0
-        (ADD, 0x20),    # 1     acc = 0xF0
-        (ADD, 0x20),    # 2     0x1E0: acc 0xE0, C = 1
-        (AND, 0x21),    # 3,4   0xE0 & 0x6C = 0x60
-        (STA, 0x30),    # 5
-        (XOR, 0x22),    # 6,7   0x60 ^ 0xA5 = 0xC5
-        (STA, 0x31),    # 8
-        (JCC, 0x3A),    # 9     C still 1: not taken, C cleared
-        (XOR, 0x22),    # 10,11 0xC5 ^ 0xA5 = 0x60, C stays 0
-        (STA, 0x32),    # 12
-        (JCC, 15),      # 13    C 0: taken
-        (STA, 0x33),    # 14    skipped
-        (JCC, 15),      # 15    halt
-    ]
-    h = await run_prog(dut, prog, {0x20: 0xF0, 0x21: 0x6C, 0x22: 0xA5}, 15)
-    assert h.stores == [(0x30, 0x60), (0x31, 0xC5), (0x32, 0x60)], f"stores {h.stores}"
-    assert 14 not in h.fetch, f"the skipped STA at 14 was fetched: {h.fetch}"  # a JCC not taken shows its target once (no store)
-
-
-@cocotb.test()
-async def test_rcr(dut):
-    """RCR rotates the 9-bit ring {acc, C} right by one: acc[7] takes C, C takes acc[0]. Nine RCRs give the value back."""
-    prog = [(NOR, ALLONE), (ADD, 0x20), (STA, 0x30)]            # 0..2   acc = 0x81, C = 0
-    prog += [(RCR, 0), (STA, 0x31)]                             # 3..5   acc 0x40, C 1
-    prog += [(RCR, 0), (STA, 0x32)]                             # 6..8   acc 0xA0, C 0
-    prog += [(RCR, 0)] * 7                                      # 9..22  seven more: nine in all
-    prog += [(STA, 0x33), (JCC, 26), (STA, 0x34), (JCC, 26)]    # 23..26 back to 0x81 with C 0: JCC taken
-    h = await run_prog(dut, prog, {0x20: 0x81}, 26)
-    assert h.stores == [(0x30, 0x81), (0x31, 0x40), (0x32, 0xA0), (0x33, 0x81)], f"stores {h.stores}"
-
-
-@cocotb.test()
-async def test_ldi(dut):
-    """LDI loads a 6-bit immediate, zero-extended, and keeps C."""
-    prog = [
-        (LDI, 0x3F), (STA, 0x30),   # 0..2  acc = 0x3F
-        (ADD, 0x20),                # 3     0x3F + 0xE0 = 0x11F: acc 0x1F, C 1
-        (LDI, 0x00), (STA, 0x31),   # 4..6  acc = 0, C still 1
-        (LDI, 0x2A), (STA, 0x32),   # 7..9
-        (JCC, 0x3A),                # 10    C 1: not taken, C cleared
-        (JCC, 12),                  # 11    taken
-        (JCC, 12),                  # 12    halt
-    ]
-    h = await run_prog(dut, prog, {0x20: 0xE0}, 12)
-    assert h.stores == [(0x30, 0x3F), (0x31, 0x00), (0x32, 0x2A)], f"stores {h.stores}"
-
-
-@cocotb.test()
-async def test_prefix_never_stores(dut):
-    """The prefix byte 0xBF (STA 63 on MCPU) does not write: WR stays 0 and mem[63] keeps its value."""
-    prog = [(NOR, ALLONE), (ADD, 0x20), (LDI, 5), (XOR, 0x20), (STA, 0x30), (JCC, 7)]
-    h = await run_prog(dut, prog, {0x20: 0x77}, 7)
-    assert h.mem[63] == 0x01 and all(a != 63 for a, _ in h.stores), f"stores {h.stores}"
-    assert h.stores == [(0x30, 0x72)], f"stores {h.stores}"
-
-
-def popcount_image(x):
-    """Counts the ones in x with RCR: each RCR moves the low bit into C, and JCC adds one when C is set."""
-    XV, N, K = 0x20, 0x21, 0x22
-    prog = [
-        (LDI, 0),       # 0,1   acc = 0
-        (STA, N),       # 2     n = 0
-        (LDI, 8),       # 3,4
-        (STA, K),       # 5     k = 8
-        (NOR, ALLONE),  # 6     loop: acc = 0
-        (ADD, XV),      # 7     acc = x, C = 0
-        (RCR, 0),       # 8,9   C = x[0], acc = x >> 1
-        (STA, XV),      # 10
-        (JCC, 16),      # 11    bit 0: skip; bit 1: C cleared, count it
-        (NOR, ALLONE),  # 12
-        (ADD, N),       # 13
-        (ADD, ONE),     # 14
-        (STA, N),       # 15    n = n + 1
-        (NOR, ALLONE),  # 16    skip:
-        (ADD, K),       # 17
-        (ADD, ALLONE),  # 18    k - 1
-        (STA, K),       # 19
-        (ADD, ALLONE),  # 20    C = (k != 0)
-        (JCC, 23),      # 21    k == 0: done
-        (JCC, 6),       # 22    C was cleared above: always taken
-        (JCC, 23),      # 23    halt
-    ]
-    return assemble(prog, {XV: x}), 23, N
-
-
-@cocotb.test()
-async def test_popcount(dut):
-    """A program on the new instructions: popcount by RCR for several bytes."""
-    h = Host(dut)
-    for x in [0x00, 0x01, 0x80, 0xA5, 0xFF, 0x3C, 0x7E]:
-        h.mem, halt, n = popcount_image(x)
+    for v in [0, 1, 64, 128, 200, 255, 0x5A]:
+        h.mem, halt = dac_image(v)
         await h.reset()
-        steps = await h.run_until(halt)
-        assert h.mem[n] == bin(x).count("1"), f"popcount({x:#04x}) = {h.mem[n]}"
-        dut._log.info(f"popcount({x:#04x}) = {h.mem[n]} in {steps} steps")
+        await h.run_until(halt, limit=50)
+        assert h.mem[63] == v, f"mem[63] = {h.mem[63]}, want {v} (the host stores what the DAC got)"
+        for _ in range(2):
+            h.ones = 0
+            await h.clocks(256)
+            assert h.ones == v, f"DAC {v}: {h.ones} ones in 256 clocks"
+        dut._log.info(f"DAC {v}: {v} ones in each of two 256-clock windows")
 
 
 @cocotb.test()
-async def test_checksum(dut):
-    """XOR checksum of five bytes, masked to the low nibble with AND, then the high nibble by RCR four times."""
-    d = [0x12, 0x34, 0x56, 0x78, 0x9A]
-    prog = [(LDI, 0)] + [(XOR, 0x20 + i) for i in range(5)] + [(STA, 0x30), (AND, 0x28), (STA, 0x31)]
-    # acc now (xor & 0x0F); C is 0. Rotate the stored xor right four times through C (C = 0): its high nibble.
-    prog += [(NOR, ALLONE), (ADD, 0x30)] + [(RCR, 0)] * 4 + [(AND, 0x28), (STA, 0x32)]
-    halt = sum(2 if op in XOP else 1 for op, _ in prog)
-    prog += [(JCC, halt)]
-    data = {0x20 + i: v for i, v in enumerate(d)}
-    data[0x28] = 0x0F
-    h = await run_prog(dut, prog, data, halt)
-    c = 0
-    for v in d:
-        c ^= v
-    assert h.stores == [(0x30, c), (0x31, c & 0x0F), (0x32, c >> 4)], f"stores {h.stores}, want {c:#04x}"
+async def test_dac_alternates_at_half(dut):
+    """At 128 the output alternates on every clock: 0 1 0 1 ..."""
+    h = Host(dut)
+    h.mem, halt = dac_image(128)
+    await h.reset()
+    await h.run_until(halt, limit=50)
+    seq = []
+    for _ in range(16):
+        await h.pulse()
+        seq.append(int(dut.uo_out.value) >> 7)
+    assert all(seq[i] != seq[i + 1] for i in range(15)), f"PDM at 128: {seq}"
+
+
+@cocotb.test()
+async def test_dac_ramp(dut):
+    """A program steps the DAC up by 0x20 eight times (a ramp, wrapping to 0); every clock's output matches the model."""
+    V, STEP = 0x20, 0x21
+    prog = [
+        (NOR, ALLONE),  # 0  loop: acc = 0
+        (ADD, V),       # 1  acc = v
+        (ADD, STEP),    # 2  acc = v + 0x20, carry when it wraps
+        (STA, V),       # 3  v = acc
+        (STA, 63),      # 4  DAC = acc
+        (JCC, 0),       # 5  no wrap: again
+        (JCC, 7),       # 6  carry was cleared by the JCC above: always taken
+        (JCC, 7),       # 7  halt
+    ]
+    h = Host(dut)
+    h.mem = assemble(prog, {V: 0, STEP: 0x20})
+    await h.reset()
+    await h.run_until(7, limit=200)
+    loads = [v for a, v in h.stores if a == 63]
+    assert loads == [0x20, 0x40, 0x60, 0x80, 0xA0, 0xC0, 0xE0, 0x00], f"DAC loads {loads}"
+
+
+@cocotb.test()
+async def test_reset_clears_dac(dut):
+    """Reset clears the DAC: after a load of 200 and a reset, uo[7] stays 0."""
+    h = Host(dut)
+    h.mem, halt = dac_image(200)
+    await h.reset()
+    await h.run_until(halt, limit=50)
+    h.mem = [0xC0] + [0] * 63  # JCC 0: halt at once, no store
+    await h.reset()
+    h.ones = 0
+    await h.clocks(300)
+    assert h.ones == 0, f"{h.ones} ones after reset"
+
+
+@cocotb.test()
+async def test_melody_short(dut):
+    """The melody program with 2 half periods a note: every DAC load (clock and value) as the clock-exact model says."""
+    import melody
+    mem = melody.image(nbytes=lambda nm: (melody.note_bytes(nm)[0], 256 - 2))
+    h = Host(dut)
+    h.mem = list(mem)
+    await h.reset()
+    await h.run_until(0x1E, limit=100000)
+    _, want, _, _ = melody.run(mem)
+    assert h.loads == want, f"DAC loads differ from the model: first {h.loads[:6]} vs {want[:6]}"
+    got = melody.notes_of(h.loads)
+    hp = [melody.half_period(round((melody.CLOCK / (2 * melody.FREQ[nm[0]]) - 38) / 6)) for nm in melody.MARY]
+    assert [g[0] for g in got] == hp and all(g[1] == 2 for g in got), f"notes {got}"
+    dut._log.info(f"melody, short: {len(got)} notes, half periods {[g[0] for g in got]} clocks")
+
+
+@cocotb.test(skip=os.environ.get("MELODY") != "full")
+async def test_melody_full(dut):
+    """The whole melody (1.96 M clocks; run with MELODY=full): uo[7] of every clock written to melody_pdm.bin."""
+    import melody
+    mem = melody.image()
+    h = Host(dut)
+    h.mem = list(mem)
+    await h.reset()
+    h.record = bytearray()
+    await h.run_until(0x1E, limit=1_000_000)
+    _, want, halt, _ = melody.run(mem)
+    assert h.loads == want, "DAC loads differ from the model"
+    notes = melody.notes_of(h.loads)
+    assert len(notes) == len(melody.MARY), f"{len(notes)} notes"
+    with open("melody_pdm.bin", "wb") as f:
+        f.write(bytes(h.record))
+    dut._log.info(f"melody, full: {len(notes)} notes, {len(h.record)} clocks recorded, halt at {halt}")
