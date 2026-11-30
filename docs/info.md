@@ -63,6 +63,22 @@ These are drawn from the VCD files of the cocotb tests (`test/test.py`), by `doc
 
 *Notes 2 and 3 (D3, then C3) of the short melody, two half periods a note, as the host program plays it at 400 kHz in the gate-level run. A high half period of D3 lasts 3.410 ms (1,364 clocks, the D3 row of the pitch table below); the low half period and the gap after it last 11.263 ms together; C3's half period lasts 3.815 ms (1,526 clocks). The host paces the clock at exactly 400 kHz on average, so these are the table's clocks x 2.5 us. At 0xFF the output is low for one clock in 256, which the filter (bottom, the 1 kOhm / 22 nF of the listening circuit) barely shows.*
 
+### REDA's own simulation and timing
+
+These three pictures come from runs in REDA, the tool that made this layout, with the same REDA build that hardened the submitted GDS. Hardened again for these runs, it gave the same GDS byte for byte. The layout itself is under Figures, as REDA drew it.
+
+![REDA's digital simulation: reset and STA 63](images/reda-dig-sta63.png)
+
+*Simulation, in REDA: the Digital · logic run of the MCPU8 DAC project (Icarus Verilog inside REDA, the RTL, a 10 MHz clock), in REDA's waveform view. The bench `docs/figures/tb_sta63.v` plays the demo board: reset, then it serves `NOR 3E`, `ADD 20`, `STA 3F`, `JCC 04` with mem[0x20] = 0x80, and the run ends with RESULT PASS. Bus values are decimal: `ui_in` 62, 255, 96, 128, 191 are 0x3E, 0xFF, 0x60, 0x80, 0xBF. In the store step `wr` is high with `adreg` = 63, `hi` marks the store phase, `dac` takes 128 at its end, and `pdm` (uo[7]) alternates from two clocks later. REDA's view also lists the DAC's sum register, drawn as a 5-bit bus; that row is left out here.*
+
+![REDA's static timing: the worst paths at ss](images/reda-sta-ss.png)
+
+*Static timing, in REDA: REDA's timing engine (reda-time) on the routed design, with extracted parasitics and crosstalk, the sky130_fd_sc_hd ss_100C_1v60 cells (REDA's Timing step reads the tt cells; for this run, as for the corner table, the engine was given the ss Liberty), a 10 ns clock and the inputs changing 2 ns after the edge: the case of the worst setup slack in the Results table. The worst setup path runs from `ui_in[0]` through the ADD's carry chain to `accumulator[7]` (flop g13), 11 cells, with a slack of +4.278 ns. The worst hold path is the DAC's output flop (g42) to `uo_out[7]`, +0.531 ns. REDA states the result as one line and draws no path, so `docs/figures/sta_path.py` draws it from the engine's own report, `docs/figures/reda-sta-ss-report.json`.*
+
+![REDA's mixed-signal view: uo[7] through the filter](images/reda-rc-tran.png)
+
+*Simulation, in REDA: two runs joined at `uo[7]`. REDA's Digital · logic run of the ramp program of test 4 (`docs/figures/tb_ramp.v`, the RTL, a 400 kHz clock) printed every change of `uo[7]`. Its 97 edges became a 0 V / 3.3 V piecewise-linear source (`docs/figures/uo7-pwl.txt`) in a REDA schematic with the listening filter, 1 kOhm and 22 nF to ground. ngspice 45, which REDA runs in the browser, then ran a 600 us transient. Green: `uo[7]`; yellow: the filter output. Over the second half of each step the output averages 0.851 V at 0x40, 1.650 V at 0x80 and 2.485 V at 0xC0, against 3.3 V x value / 256 = 0.825, 1.650 and 2.475 V. After 0xE0 the program wraps the DAC to 0, and the output decays with the filter's 22 us time constant. 3.3 V stands for the demo board's output high level; the pad's real level and edge rate are not modelled.*
+
 ## How to test
 
 On the Tiny Tapeout demo board, with the demo board's MicroPython SDK, the board's microcontroller is the memory and the clock. Select the project and stop the automatic clock. This loop runs the CPU:

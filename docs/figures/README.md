@@ -11,3 +11,8 @@ The PNG files in `docs/images` that the datasheet shows are made from these sour
   one cocotb run of `test_reset_state`, `test_dac_alternates_at_half`, `test_dac_ramp` and `test_host_melody_short`, on
   the RTL and on the gate-level netlist (see its header). It also prints the RTL-against-gate-level checks the datasheet
   quotes. Needs numpy and matplotlib.
+- `tb_sta63.v`, `tb_ramp.v`: the benches of the two REDA Digital · logic runs (`reda-dig-sta63.png`, and the ramp whose
+  `uo[7]` edges are in `uo7-pwl.txt`, the source of the ngspice transient in `reda-rc-tran.png`). The two REDA pictures
+  are REDA's own full-size plot view, cropped.
+- `sta_path.py`, `reda-sta-ss-report.json`: the worst setup and hold paths at ss, drawn from REDA's timing report
+  (`reda-sta-ss.png`).

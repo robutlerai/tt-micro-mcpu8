@@ -1,0 +1,991 @@
+{
+ "design": "tt_um_robutler_mcpu8dac",
+ "corner": "tt",
+ "libraries": [
+  "sky130_fd_sc_hd__ss_100C_1v60"
+ ],
+ "units": {
+  "time": "fs",
+  "capacitance": "aF"
+ },
+ "clocks": [
+  {
+   "name": "clk",
+   "port": "clk",
+   "period": 10000000,
+   "rise": 0,
+   "fall": 5000000,
+   "propagated": false,
+   "uncertaintySetup": 0,
+   "uncertaintyHold": 0
+  }
+ ],
+ "counts": {
+  "instances": 319,
+  "nets": 331,
+  "nodes": 1070,
+  "edges": 1455,
+  "endpoints": 51,
+  "unconstrained": 0,
+  "skippedChecks": 0
+ },
+ "parasitics": {
+  "nets": 329,
+  "couplingGrounded": 46858,
+  "delayCalc": "dmp_ceff_elmore",
+  "driverFallbacks": 0
+ },
+ "si": {
+  "model": "miller-exp",
+  "windows": "timing",
+  "immunity": {
+   "rule": "fraction-of-vdd",
+   "threshold": 30000,
+   "unit": "1e-5 vdd"
+  },
+  "couplings": 46858,
+  "couplingsToSupply": 0,
+  "victims": 314,
+  "meshVictims": 0,
+  "iterations": 4,
+  "retime": "incremental",
+  "converged": false,
+  "clocks": "each",
+  "clockPairsUnrolledTooFar": 0,
+  "active": {
+   "victimsLate": 295,
+   "victimsEarly": 299,
+   "couplingsLate": 29938,
+   "couplingsEarly": 30053
+  },
+  "rounds": [
+   [
+    291,
+    298,
+    26916,
+    26952
+   ],
+   [
+    295,
+    299,
+    29454,
+    29116
+   ],
+   [
+    295,
+    299,
+    29858,
+    29901
+   ],
+   [
+    295,
+    299,
+    29938,
+    30053
+   ]
+  ],
+  "windowsCount": {
+   "never": [
+    0,
+    0
+   ],
+   "full": [
+    0,
+    0
+   ],
+   "span": [
+    331,
+    331
+   ]
+  },
+  "setup": {
+   "wnsGrounded": 4635016,
+   "wnsSi": 4278121,
+   "tnsGrounded": 0,
+   "tnsSi": 0,
+   "violationsGrounded": 0,
+   "violationsSi": 0
+  },
+  "hold": {
+   "wnsGrounded": 531214,
+   "wnsSi": 531214,
+   "tnsGrounded": 0,
+   "tnsSi": 0,
+   "violationsGrounded": 0,
+   "violationsSi": 0
+  },
+  "deltaDelay": {
+   "late": [
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g169/A1",
+     "edge": "fall",
+     "grounded": 696317,
+     "delta": 279376
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g154/B1",
+     "edge": "fall",
+     "grounded": 696312,
+     "delta": 279375
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g50/A",
+     "edge": "fall",
+     "grounded": 696273,
+     "delta": 279355
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g234/B",
+     "edge": "fall",
+     "grounded": 695996,
+     "delta": 279274
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g258/B",
+     "edge": "fall",
+     "grounded": 695489,
+     "delta": 279042
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g151/A",
+     "edge": "fall",
+     "grounded": 695268,
+     "delta": 278924
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g266/B",
+     "edge": "fall",
+     "grounded": 695237,
+     "delta": 278906
+    },
+    {
+     "net": "uo_out[6]",
+     "sink": "uo_out[6]",
+     "edge": "rise",
+     "grounded": 410463,
+     "delta": 255854
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g150/B1",
+     "edge": "rise",
+     "grounded": 509320,
+     "delta": 219983
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g259/B1",
+     "edge": "rise",
+     "grounded": 509318,
+     "delta": 219979
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g163/A2",
+     "edge": "rise",
+     "grounded": 509240,
+     "delta": 219960
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g147/A",
+     "edge": "rise",
+     "grounded": 509088,
+     "delta": 219921
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g196/A1",
+     "edge": "rise",
+     "grounded": 509018,
+     "delta": 219898
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g148/B1",
+     "edge": "rise",
+     "grounded": 509039,
+     "delta": 219869
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g224/A1",
+     "edge": "rise",
+     "grounded": 509031,
+     "delta": 219868
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g146/A",
+     "edge": "rise",
+     "grounded": 508950,
+     "delta": 219860
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g149/A",
+     "edge": "rise",
+     "grounded": 508995,
+     "delta": 219856
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g176/A1",
+     "edge": "rise",
+     "grounded": 508869,
+     "delta": 219820
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g247/A1",
+     "edge": "rise",
+     "grounded": 508835,
+     "delta": 219794
+    },
+    {
+     "net": "$auto$opt_dff.cc_336_make_patterns_logic$154",
+     "sink": "g143/B",
+     "edge": "rise",
+     "grounded": 734693,
+     "delta": 218889
+    }
+   ],
+   "early": [
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g169/A1",
+     "edge": "fall",
+     "grounded": 658646,
+     "delta": -272121
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g154/B1",
+     "edge": "fall",
+     "grounded": 658641,
+     "delta": -272120
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g50/A",
+     "edge": "fall",
+     "grounded": 658602,
+     "delta": -272101
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g234/B",
+     "edge": "fall",
+     "grounded": 658325,
+     "delta": -272013
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g258/B",
+     "edge": "fall",
+     "grounded": 657818,
+     "delta": -271767
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g151/A",
+     "edge": "fall",
+     "grounded": 657597,
+     "delta": -271642
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "sink": "g266/B",
+     "edge": "fall",
+     "grounded": 657566,
+     "delta": -271623
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g150/B1",
+     "edge": "rise",
+     "grounded": 509116,
+     "delta": -223727
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g259/B1",
+     "edge": "rise",
+     "grounded": 509114,
+     "delta": -223724
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g163/A2",
+     "edge": "rise",
+     "grounded": 509036,
+     "delta": -223705
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g147/A",
+     "edge": "rise",
+     "grounded": 508884,
+     "delta": -223676
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g196/A1",
+     "edge": "rise",
+     "grounded": 508814,
+     "delta": -223654
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g148/B1",
+     "edge": "rise",
+     "grounded": 508835,
+     "delta": -223622
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g224/A1",
+     "edge": "rise",
+     "grounded": 508827,
+     "delta": -223621
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g146/A",
+     "edge": "rise",
+     "grounded": 508746,
+     "delta": -223615
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g149/A",
+     "edge": "rise",
+     "grounded": 508791,
+     "delta": -223608
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g176/A1",
+     "edge": "rise",
+     "grounded": 508665,
+     "delta": -223575
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "sink": "g247/A1",
+     "edge": "rise",
+     "grounded": 508631,
+     "delta": -223547
+    },
+    {
+     "net": "uo_out[6]",
+     "sink": "uo_out[6]",
+     "edge": "rise",
+     "grounded": 312805,
+     "delta": -196984
+    },
+    {
+     "net": "$auto$rtlil.cc_3267_Not$153",
+     "sink": "g194/A2",
+     "edge": "rise",
+     "grounded": 500389,
+     "delta": -185346
+    }
+   ]
+  },
+  "glitch": {
+   "holding": "nldm-switching",
+   "unit": "1e-5 vdd",
+   "checked": 1370,
+   "violations": 0,
+   "outputPortsNotJudged": 8,
+   "loadsNotReceivers": 0,
+   "victimsNotHeld": 10,
+   "propagate": "off",
+   "propagatedReceivers": 0,
+   "worst": [
+    {
+     "net": "$auto$rtlil.cc_3513_MuxGate$887",
+     "receiver": "g12/D",
+     "quiet": "low",
+     "peak": 27540,
+     "threshold": 30000,
+     "aggressors": 4
+    },
+    {
+     "net": "$auto$rtlil.cc_3513_MuxGate$859",
+     "receiver": "g24/D",
+     "quiet": "low",
+     "peak": 21119,
+     "threshold": 30000,
+     "aggressors": 5
+    },
+    {
+     "net": "$auto$rtlil.cc_3513_MuxGate$953",
+     "receiver": "g22/D",
+     "quiet": "low",
+     "peak": 20074,
+     "threshold": 30000,
+     "aggressors": 4
+    },
+    {
+     "net": "$procmux$25_CMP",
+     "receiver": "g171/A1",
+     "quiet": "high",
+     "peak": 19995,
+     "threshold": 30000,
+     "aggressors": 4
+    },
+    {
+     "net": "$auto$rtlil.cc_3513_MuxGate$953",
+     "receiver": "g22/D",
+     "quiet": "high",
+     "peak": 19453,
+     "threshold": 30000,
+     "aggressors": 4
+    },
+    {
+     "net": "$auto$rtlil.cc_3513_MuxGate$887",
+     "receiver": "g12/D",
+     "quiet": "high",
+     "peak": 18217,
+     "threshold": 30000,
+     "aggressors": 4
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "receiver": "g169/A1",
+     "quiet": "low",
+     "peak": 17433,
+     "threshold": 30000,
+     "aggressors": 24
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "receiver": "g154/B1",
+     "quiet": "low",
+     "peak": 17433,
+     "threshold": 30000,
+     "aggressors": 24
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "receiver": "g50/A",
+     "quiet": "low",
+     "peak": 17432,
+     "threshold": 30000,
+     "aggressors": 24
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "receiver": "g234/B",
+     "quiet": "low",
+     "peak": 17429,
+     "threshold": 30000,
+     "aggressors": 24
+    },
+    {
+     "net": "$auto$rtlil.cc_3513_MuxGate$911",
+     "receiver": "g6/D",
+     "quiet": "low",
+     "peak": 17423,
+     "threshold": 30000,
+     "aggressors": 3
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "receiver": "g258/B",
+     "quiet": "low",
+     "peak": 17417,
+     "threshold": 30000,
+     "aggressors": 24
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "receiver": "g151/A",
+     "quiet": "low",
+     "peak": 17411,
+     "threshold": 30000,
+     "aggressors": 24
+    },
+    {
+     "net": "$auto$simplemap.cc_277_simplemap_eqne$412",
+     "receiver": "g266/B",
+     "quiet": "low",
+     "peak": 17410,
+     "threshold": 30000,
+     "aggressors": 24
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "receiver": "g150/B1",
+     "quiet": "high",
+     "peak": 17139,
+     "threshold": 30000,
+     "aggressors": 33
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "receiver": "g259/B1",
+     "quiet": "high",
+     "peak": 17139,
+     "threshold": 30000,
+     "aggressors": 33
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "receiver": "g163/A2",
+     "quiet": "high",
+     "peak": 17136,
+     "threshold": 30000,
+     "aggressors": 33
+    },
+    {
+     "net": "$syn$242",
+     "receiver": "g229/B1",
+     "quiet": "high",
+     "peak": 17134,
+     "threshold": 30000,
+     "aggressors": 2
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "receiver": "g147/A",
+     "quiet": "high",
+     "peak": 17133,
+     "threshold": 30000,
+     "aggressors": 33
+    },
+    {
+     "net": "$procmux$37_CMP",
+     "receiver": "g196/A1",
+     "quiet": "high",
+     "peak": 17129,
+     "threshold": 30000,
+     "aggressors": 33
+    }
+   ]
+  }
+ },
+ "worst": {
+  "setup": {
+   "endpoint": "g13/D",
+   "slack": 4278121,
+   "arrival": 5429224,
+   "required": 9707345,
+   "checkTime": 292655,
+   "captureShift": 10000000,
+   "path": [
+    {
+     "pin": "ui_in[0]",
+     "cell": null,
+     "edge": "rise",
+     "arrival": 2000000,
+     "delay": 0,
+     "slew": 0,
+     "load": 7193,
+     "clock": false
+    },
+    {
+     "pin": "g272/A",
+     "cell": "sky130_fd_sc_hd__nand2_1",
+     "edge": "rise",
+     "arrival": 2000098,
+     "delay": 98,
+     "slew": 195,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g272/Y",
+     "cell": "sky130_fd_sc_hd__nand2_1",
+     "edge": "fall",
+     "arrival": 2185129,
+     "delay": 185031,
+     "slew": 239072,
+     "load": 8717,
+     "clock": false
+    },
+    {
+     "pin": "g145/A1",
+     "cell": "sky130_fd_sc_hd__o21a_1",
+     "edge": "fall",
+     "arrival": 2185375,
+     "delay": 246,
+     "slew": 239072,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g145/X",
+     "cell": "sky130_fd_sc_hd__o21a_1",
+     "edge": "fall",
+     "arrival": 2645249,
+     "delay": 459874,
+     "slew": 120844,
+     "load": 6444,
+     "clock": false
+    },
+    {
+     "pin": "g173/A2",
+     "cell": "sky130_fd_sc_hd__o21bai_1",
+     "edge": "fall",
+     "arrival": 2645378,
+     "delay": 129,
+     "slew": 120844,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g173/Y",
+     "cell": "sky130_fd_sc_hd__o21bai_1",
+     "edge": "rise",
+     "arrival": 3021027,
+     "delay": 375649,
+     "slew": 371738,
+     "load": 6984,
+     "clock": false
+    },
+    {
+     "pin": "g191/A1",
+     "cell": "sky130_fd_sc_hd__a21o_1",
+     "edge": "rise",
+     "arrival": 3021225,
+     "delay": 198,
+     "slew": 371738,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g191/X",
+     "cell": "sky130_fd_sc_hd__a21o_1",
+     "edge": "rise",
+     "arrival": 3471745,
+     "delay": 450520,
+     "slew": 239967,
+     "load": 9406,
+     "clock": false
+    },
+    {
+     "pin": "g221/A1",
+     "cell": "sky130_fd_sc_hd__a21o_1",
+     "edge": "rise",
+     "arrival": 3472155,
+     "delay": 410,
+     "slew": 239967,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g221/X",
+     "cell": "sky130_fd_sc_hd__a21o_1",
+     "edge": "rise",
+     "arrival": 3771977,
+     "delay": 299822,
+     "slew": 102744,
+     "load": 2429,
+     "clock": false
+    },
+    {
+     "pin": "g245/A2",
+     "cell": "sky130_fd_sc_hd__a21o_1",
+     "edge": "rise",
+     "arrival": 3772137,
+     "delay": 160,
+     "slew": 102744,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g245/X",
+     "cell": "sky130_fd_sc_hd__a21o_1",
+     "edge": "rise",
+     "arrival": 3993231,
+     "delay": 221094,
+     "slew": 63142,
+     "load": 2367,
+     "clock": false
+    },
+    {
+     "pin": "g248/A",
+     "cell": "sky130_fd_sc_hd__nand2_1",
+     "edge": "rise",
+     "arrival": 3993280,
+     "delay": 49,
+     "slew": 63142,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g248/Y",
+     "cell": "sky130_fd_sc_hd__nand2_1",
+     "edge": "fall",
+     "arrival": 4339132,
+     "delay": 345852,
+     "slew": 407417,
+     "load": 9117,
+     "clock": false
+    },
+    {
+     "pin": "g258/C",
+     "cell": "sky130_fd_sc_hd__nand3b_1",
+     "edge": "fall",
+     "arrival": 4339911,
+     "delay": 779,
+     "slew": 407417,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g258/Y",
+     "cell": "sky130_fd_sc_hd__nand3b_1",
+     "edge": "rise",
+     "arrival": 4631844,
+     "delay": 291933,
+     "slew": 268345,
+     "load": 2367,
+     "clock": false
+    },
+    {
+     "pin": "g265/A",
+     "cell": "sky130_fd_sc_hd__nand2_1",
+     "edge": "rise",
+     "arrival": 4631940,
+     "delay": 96,
+     "slew": 268345,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g265/Y",
+     "cell": "sky130_fd_sc_hd__nand2_1",
+     "edge": "fall",
+     "arrival": 4809703,
+     "delay": 177763,
+     "slew": 100950,
+     "load": 1504,
+     "clock": false
+    },
+    {
+     "pin": "g268/A",
+     "cell": "sky130_fd_sc_hd__and2_0",
+     "edge": "fall",
+     "arrival": 4809786,
+     "delay": 83,
+     "slew": 100950,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g268/X",
+     "cell": "sky130_fd_sc_hd__and2_0",
+     "edge": "fall",
+     "arrival": 5096432,
+     "delay": 286646,
+     "slew": 86102,
+     "load": 2283,
+     "clock": false
+    },
+    {
+     "pin": "g271/A2",
+     "cell": "sky130_fd_sc_hd__o21ba_1",
+     "edge": "fall",
+     "arrival": 5096503,
+     "delay": 71,
+     "slew": 86102,
+     "load": null,
+     "clock": false
+    },
+    {
+     "pin": "g271/X",
+     "cell": "sky130_fd_sc_hd__o21ba_1",
+     "edge": "fall",
+     "arrival": 5429133,
+     "delay": 332630,
+     "slew": 81583,
+     "load": 1620,
+     "clock": false
+    },
+    {
+     "pin": "g13/D",
+     "cell": "sky130_fd_sc_hd__dfxtp_1",
+     "edge": "fall",
+     "arrival": 5429224,
+     "delay": 91,
+     "slew": 81583,
+     "load": null,
+     "clock": false
+    }
+   ],
+   "clockPath": [
+    {
+     "pin": "clk",
+     "cell": null,
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": 2273,
+     "clock": true
+    },
+    {
+     "pin": "CTS_clk_1_0/A",
+     "cell": "sky130_fd_sc_hd__clkbuf_2",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": null,
+     "clock": true
+    },
+    {
+     "pin": "CTS_clk_1_0/X",
+     "cell": "sky130_fd_sc_hd__clkbuf_2",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": 9092,
+     "clock": true
+    },
+    {
+     "pin": "CTS_clk_0_3/A",
+     "cell": "sky130_fd_sc_hd__clkbuf_2",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": null,
+     "clock": true
+    },
+    {
+     "pin": "CTS_clk_0_3/X",
+     "cell": "sky130_fd_sc_hd__clkbuf_2",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": 17180,
+     "clock": true
+    },
+    {
+     "pin": "g13/CLK",
+     "cell": "sky130_fd_sc_hd__dfxtp_1",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": null,
+     "clock": true
+    }
+   ]
+  },
+  "hold": {
+   "endpoint": "uo_out[7]",
+   "slack": 531214,
+   "arrival": 531214,
+   "required": 0,
+   "checkTime": 0,
+   "captureShift": 0,
+   "path": [
+    {
+     "pin": "clk",
+     "cell": null,
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": 2273,
+     "clock": true
+    },
+    {
+     "pin": "CTS_clk_1_0/A",
+     "cell": "sky130_fd_sc_hd__clkbuf_2",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": null,
+     "clock": true
+    },
+    {
+     "pin": "CTS_clk_1_0/X",
+     "cell": "sky130_fd_sc_hd__clkbuf_2",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": 9092,
+     "clock": true
+    },
+    {
+     "pin": "CTS_clk_0_3/A",
+     "cell": "sky130_fd_sc_hd__clkbuf_2",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": null,
+     "clock": true
+    },
+    {
+     "pin": "CTS_clk_0_3/X",
+     "cell": "sky130_fd_sc_hd__clkbuf_2",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": 17180,
+     "clock": true
+    },
+    {
+     "pin": "g42/CLK",
+     "cell": "sky130_fd_sc_hd__dfxtp_1",
+     "edge": "rise",
+     "arrival": 0,
+     "delay": 0,
+     "slew": 0,
+     "load": null,
+     "clock": true
+    },
+    {
+     "pin": "g42/Q",
+     "cell": "sky130_fd_sc_hd__dfxtp_1",
+     "edge": "fall",
+     "arrival": 531186,
+     "delay": 531186,
+     "slew": 39711,
+     "load": 0,
+     "clock": false
+    },
+    {
+     "pin": "uo_out[7]",
+     "cell": null,
+     "edge": "fall",
+     "arrival": 531214,
+     "delay": 28,
+     "slew": 39711,
+     "load": null,
+     "clock": false
+    }
+   ],
+   "clockPath": []
+  }
+ },
+ "warnings": [
+  {
+   "name": "SdcInputDelayOnClockSource",
+   "port": "clk",
+   "clock": "clk",
+   "message": "set_input_delay on clk relative to clock clk, which is defined on that port, is ignored (as OpenSTA STA-0441)"
+  }
+ ],
+ "endpoints": 51
+}
