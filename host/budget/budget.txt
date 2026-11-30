@@ -1,0 +1,6 @@
+one tile clock, loop top to loop top, excluding extra polls of the timer while waiting:
+  address phase: 124 instructions, 1 timer read, 5 taken branches, at most 268 cycles
+  data phase before a store phase: 103 instructions, 1 timer read, 6 taken branches, at most 228 cycles
+  data phase, no store: 102 instructions, 1 timer read, 6 taken branches, at most 226 cycles
+  store phase: 109 instructions, 1 timer read, 5 taken branches, at most 238 cycles
+clock high, from the rising store (886) to the falling store (520): 19 instructions, at least 19 cycles

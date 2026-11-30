@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="600" viewBox="0 0 1180 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <!-- MCPU8 DAC block diagram. Source of docs/images/block-diagram.png (render with docs/figures/render.mjs). -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .blk { fill: #fff; stroke: #333; stroke-width: 1.4; }
+      .reg { fill: #e8f0fb; stroke: #2b5797; stroke-width: 1.4; }
+      .dac { fill: #fdf0e2; stroke: #b5651d; stroke-width: 1.4; }
+      .w { stroke: #333; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .n { stroke: #333; stroke-width: 1.6; fill: none; }
+      .bus { stroke: #333; stroke-width: 3; fill: none; marker-end: url(#a); }
+      .t { fill: #111; }
+      .s { fill: #555; font-size: 11.5px; }
+      .h { font-weight: bold; font-size: 15px; }
+    </style>
+  </defs>
+
+  <!-- the host -->
+  <rect x="20" y="80" width="210" height="320" rx="8" class="blk"/>
+  <text x="34" y="106" class="t h">Demo board</text>
+  <text x="34" y="124" class="s">its microcontroller</text>
+  <rect x="38" y="140" width="174" height="100" rx="4" class="reg"/>
+  <text x="50" y="162" class="t">memory: 64 bytes</text>
+  <text x="50" y="182" class="s">program and data;</text>
+  <text x="50" y="198" class="s">mem[A] goes out on ui_in,</text>
+  <text x="50" y="214" class="s">a store writes mem[A]</text>
+  <rect x="38" y="256" width="174" height="126" rx="4" class="blk"/>
+  <text x="50" y="278" class="t">host loop</text>
+  <text x="50" y="298" class="s">drives clk and rst_n,</text>
+  <text x="50" y="314" class="s">reads uo[6:0] each phase,</text>
+  <text x="50" y="330" class="s">serves the memory.</text>
+  <text x="50" y="350" class="s">It runs no part of the</text>
+  <text x="50" y="366" class="s">program.</text>
+
+  <!-- the tile -->
+  <rect x="290" y="20" width="630" height="500" rx="8" fill="#fafafa" stroke="#333" stroke-width="2"/>
+  <text x="304" y="44" class="t h">MCPU8 DAC tile (micro tile, 70.38 x 51.68 um)</text>
+
+  <!-- host <-> tile -->
+  <path d="M230,145 L330,145" class="bus"/><text x="238" y="136" class="t">ui_in[7:0]</text>
+  <path d="M305,145 L305,92 L595,92 L595,110" class="w"/>
+  <path d="M230,300 L330,300" class="w"/><text x="244" y="292" class="t">clk</text>
+  <path d="M230,330 L330,330" class="w"/><text x="244" y="322" class="t">rst_n</text>
+
+  <!-- CPU datapath -->
+  <rect x="312" y="60" width="388" height="400" rx="6" fill="none" stroke="#2b5797" stroke-dasharray="6 4"/>
+  <text x="322" y="78" class="t" fill="#2b5797">CPU (MCPU): 4 instructions, 2 or 3 clocks a step</text>
+
+  <rect x="330" y="110" width="150" height="70" rx="4" class="blk"/>
+  <text x="342" y="132" class="t">decode</text>
+  <text x="342" y="150" class="s">ui_in[7:6]: NOR, ADD,</text>
+  <text x="342" y="166" class="s">STA, JCC; [5:0]: address</text>
+
+  <rect x="520" y="110" width="150" height="70" rx="4" class="blk"/>
+  <text x="532" y="132" class="t">ALU</text>
+  <text x="532" y="150" class="s">NOR, ADD with carry</text>
+  <text x="532" y="166" class="s">out; operand: ui_in</text>
+
+  <rect x="330" y="220" width="150" height="80" rx="4" class="reg"/>
+  <text x="342" y="242" class="t">phase FSM</text>
+  <text x="342" y="260" class="s">ph: address / data</text>
+  <text x="342" y="276" class="s">hi: store phase</text>
+  <text x="342" y="292" class="s">states[2:0]: the step</text>
+
+  <rect x="520" y="220" width="150" height="80" rx="4" class="reg"/>
+  <text x="532" y="242" class="t">acc [7:0] and carry C</text>
+  <text x="532" y="260" class="s">ADD sets C; a JCC</text>
+  <text x="532" y="276" class="s">not taken clears it</text>
+
+  <rect x="330" y="340" width="150" height="70" rx="4" class="reg"/>
+  <text x="342" y="362" class="t">PC [5:0]</text>
+  <text x="342" y="380" class="s">the next instruction;</text>
+  <text x="342" y="396" class="s">a JCC taken loads it</text>
+
+  <rect x="520" y="340" width="150" height="70" rx="4" class="reg"/>
+  <text x="532" y="362" class="t">A [5:0]</text>
+  <text x="532" y="380" class="s">the address shown</text>
+  <text x="532" y="396" class="s">on the bus</text>
+
+  <path d="M480,145 L520,145" class="w"/>
+  <path d="M405,180 L405,220" class="w"/>
+  <path d="M405,300 L405,340" class="w"/>
+  <path d="M480,375 L520,375" class="w"/>
+  <path d="M595,180 L595,220" class="w"/>
+  <path d="M520,262 L508,262 L508,165 L520,165" class="w"/>
+
+  <!-- output mux -->
+  <path d="M740,230 L780,250 L780,410 L740,430 Z" class="blk"/>
+  <text x="722" y="476" class="t">output mux</text>
+  <path d="M670,280 L740,280" class="w"/><text x="676" y="272" class="s">acc</text>
+  <path d="M670,375 L740,375" class="w"/><text x="676" y="367" class="s">WR, A</text>
+  <path d="M480,290 L494,290 L494,445 L760,445 L760,421" class="w"/>
+  <text x="560" y="438" class="s">select: ph, hi</text>
+
+  <!-- uo[6:0] back to the host -->
+  <path d="M780,330 L810,330 L810,560 L125,560 L125,402" class="bus"/>
+  <text x="300" y="584" class="t">uo[6:0]: {WR, A[5:0]} in the address phase, acc[6:0] in the data phase, acc[7] on uo[0] in the store phase</text>
+
+  <!-- DAC -->
+  <rect x="720" y="60" width="180" height="140" rx="6" class="dac"/>
+  <text x="732" y="80" class="t h">sigma-delta DAC</text>
+  <rect x="734" y="92" width="72" height="34" rx="4" class="reg"/><text x="742" y="114" class="t">dac [7:0]</text>
+  <rect x="734" y="138" width="72" height="34" rx="4" class="reg"/><text x="742" y="160" class="t">sig [7:0]</text>
+  <circle cx="846" cy="132" r="15" class="blk"/><text x="841" y="137" class="t">+</text>
+  <path d="M806,109 L833,123" class="w"/>
+  <path d="M806,155 L833,141" class="w"/>
+  <path d="M846,147 L846,184 L770,184 L770,173" class="w"/>
+  <text x="776" y="196" class="s">sum, every clock</text>
+  <path d="M861,132 L1050,132 L1050,150" class="w"/>
+  <text x="866" y="124" class="s">carry</text>
+  <path d="M670,240 L705,240 L705,109 L734,109" class="w"/>
+  <text x="706" y="216" class="s">STA 63</text>
+
+  <!-- outside the chip -->
+  <text x="940" y="124" class="t">uo[7]: the DAC output</text>
+  <rect x="940" y="150" width="220" height="110" rx="6" class="blk"/>
+  <text x="952" y="172" class="t">outside the chip</text>
+  <text x="952" y="192" class="s">1 kOhm + 22 nF low-pass, then</text>
+  <text x="952" y="208" class="s">a 10 uF capacitor to an amplifier</text>
+  <text x="952" y="224" class="s">or powered speaker (audio); or</text>
+  <text x="952" y="240" class="s">10 kOhm + 100 nF and a meter</text>
+  <text x="940" y="286" class="s">uo[7] = carry of sig + dac:</text>
+  <text x="940" y="302" class="s">in any 256 clocks, exactly dac ones</text>
+</svg>

@@ -1,0 +1,12 @@
+{ "signal": [
+  { "name": "clk",            "wave": "p.....", "period": 2 },
+  { "name": "phase",          "wave": "=.=.=.=.=.=.", "data": ["address", "data", "address", "data", "address", "data"] },
+  { "name": "uo[6:0]",        "wave": "=.=.=.=.=.=.", "data": ["WR 0, A 05", "acc[6:0] 10", "WR 0, A 20", "acc[6:0] 10", "WR 0, A 06", "acc[6:0] 32"] },
+  { "name": "ui_in (host)",   "wave": "x=...=...=..", "data": ["60: ADD 20", "mem[20] 22", "mem[06]"] },
+  { "name": "acc (inside)",   "wave": "=.......=...", "data": ["10", "32"] },
+  { "name": "step",           "wave": "=...=...=...", "data": ["fetch: ADD 20", "operand: acc = 10 + 22", "next instruction"] }
+],
+  "head": { "text": "NOR and ADD: two steps, four clocks (here ADD 0x20 at 0x05, acc 0x10, mem[0x20] 0x22)" },
+  "foot": { "text": "The host reads A in the address phase and puts mem[A] on ui_in; the tile takes ui_in at the edge that ends the data phase." },
+  "config": { "hscale": 2 }
+}

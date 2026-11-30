@@ -1,0 +1,13 @@
+{ "signal": [
+  { "name": "clk",            "wave": "p......", "period": 2 },
+  { "name": "phase",          "wave": "=.=.=.=.=.=.=.", "data": ["address", "data", "address", "data", "store", "address", "data"] },
+  { "name": "uo[6:0]",        "wave": "=.=.=.=.=.=.=.", "data": ["WR 0, A 03", "acc[6:0] 1A", "WR 1, A 3F", "acc[6:0] 1A", "0, acc[7] = 1", "WR 0, A 04", "acc[6:0] 1A"] },
+  { "name": "ui_in (host)",   "wave": "x=...=.....=..", "data": ["BF: STA 3F", "mem[3F] (not used)", "mem[04]"] },
+  { "name": "host",           "wave": "x...=.=.=.x...", "data": ["sees WR, A 3F", "acc[6:0]", "mem[3F] = 9A"] },
+  { "name": "DAC value",      "wave": "=.........=...", "data": ["00", "9A"] },
+  { "name": "step",           "wave": "=...=.....=...", "data": ["fetch: STA 3F", "store: three clocks", "next instruction"] }
+],
+  "head": { "text": "STA: the store step has a third phase for acc[7] (here STA 0x3F at 0x03, acc 0x9A)" },
+  "foot": { "text": "A store to 0x3F also loads the DAC, at the edge that ends the store phase. uo[7] carries the DAC output in every phase." },
+  "config": { "hscale": 2 }
+}

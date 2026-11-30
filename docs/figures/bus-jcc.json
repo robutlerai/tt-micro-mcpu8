@@ -1,0 +1,20 @@
+{ "signal": [
+  ["JCC taken (carry 0)",
+    { "name": "clk",           "wave": "p....", "period": 2 },
+    { "name": "uo[6:0]", "wave": "=.=.=.=.=.", "data": ["WR 0, A 07", "acc[6:0]", "WR 0, A 00", "acc[6:0]", "WR 0, A 01"] },
+    { "name": "ui_in (host)",  "wave": "x=...=...=", "data": ["C0: JCC 00", "mem[00]", "mem[01]"] },
+    { "name": "carry",         "wave": "0........." },
+    { "name": "step",          "wave": "=...=.....", "data": ["fetch: JCC 00, taken", "the target's fetch"] }
+  ],
+  {},
+  ["JCC not taken (carry 1)",
+    { "name": "clk",           "wave": "p.....", "period": 2 },
+    { "name": "uo[6:0]", "wave": "=.=.=.=.=.=.", "data": ["WR 0, A 04", "acc[6:0]", "WR 0, A 09", "acc[6:0]", "WR 0, A 05", "acc[6:0]"] },
+    { "name": "ui_in (host)",  "wave": "x=...=...=..", "data": ["C9: JCC 09", "mem[09] (not used)", "mem[05]"] },
+    { "name": "carry",         "wave": "1.......0..." },
+    { "name": "step",          "wave": "=...=...=...", "data": ["fetch: JCC 09", "clear carry", "next instruction"] }
+  ]
+],
+  "head": { "text": "JCC: one step when taken, two when not taken (the second shows the target and stores nothing)" },
+  "config": { "hscale": 2 }
+}

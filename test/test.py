@@ -9,7 +9,9 @@
 import os
 
 import cocotb
+from cocotb.task import bridge, resume
 from cocotb.triggers import Timer
+from cocotb.utils import get_sim_time
 
 GL = os.environ.get("GATES") == "yes"
 HALF = 50  # ns: a 10 MHz clock if it ran free
@@ -326,3 +328,166 @@ async def test_melody_full(dut):
     with open("melody_pdm.bin", "wb") as f:
         f.write(bytes(h.record))
     dut._log.info(f"melody, full: {len(notes)} notes, {len(h.record)} clocks recorded, halt at {halt}")
+
+
+# The fast host. host/mcpu8dac_host.py is the MicroPython program for the demo board (TTDB v3, RP2350B) that serves the
+# memory and paces the clock fast enough for sound. These tests run that same file under CPython: `serve` is called as
+# it is written, and the RP2350 registers it touches are modelled here and wired to the tile as on the board (GPIO 16 the
+# clock, GPIO 17 to 24 ui_in, GPIO 33 to 40 uo_out). Each register access costs COST ns of simulated time. The timer
+# counts whole microseconds of simulated time; while the program polls it, the model skips to the next microsecond, which
+# is what a tight polling loop sees. So these tests check the program's bus protocol and its pacing against the tile;
+# whether the RP2350 is fast enough is the cycle budget in docs/info.md, and nothing here has run on a board.
+
+HOST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "host", "mcpu8dac_host.py")
+COST = 40  # ns per register access (a stand-in for instruction time; the tile only needs the order of the accesses)
+CLK_BIT, UI_SHIFT = 1 << 16, 17
+
+
+class Board:
+    """The registers serve() uses: SIO GPIO_HI_IN (word 2), GPIO_OUT_SET (6), GPIO_OUT_CLR (8); TIMER0 TIMERAWL (10)."""
+
+    def __init__(self, dut):
+        self.dut, self.ui, self.spin = dut, 0, False
+        self.t0 = None           # the first timer value the program reads (us): its clock counts from there
+        self.edges = []          # simulated time (ns) of each rising clock edge
+        self.bits = bytearray()  # uo[7] at each read of uo_out (one per clock, the first before any edge)
+
+    async def sio_read(self, i):
+        assert i == 2, f"SIO word {i} read: only GPIO_HI_IN is expected"
+        self.spin = False
+        await Timer(COST, unit="ns")
+        v = int(self.dut.uo_out.value)
+        self.bits.append(v >> 7)
+        return v << 1  # uo_out[0] is GPIO 33, bit 1 of GPIO_HI_IN
+
+    async def sio_write(self, i, v):
+        assert i in (6, 8), f"SIO word {i} written: only GPIO_OUT_SET and GPIO_OUT_CLR are expected"
+        assert v & ~(CLK_BIT | (0xFF << UI_SHIFT)) == 0, f"write {v:#x} touches pins other than the clock and ui_in"
+        self.spin = False
+        await Timer(COST, unit="ns")
+        ui = (v >> UI_SHIFT) & 0xFF
+        if i == 6:
+            if ui:
+                self.ui |= ui
+                self.dut.ui_in.value = self.ui
+            if v & CLK_BIT:
+                self.dut.clk.value = 1
+                self.edges.append(round(get_sim_time("ns")))
+        else:
+            if ui:
+                self.ui &= ~ui & 0xFF
+                self.dut.ui_in.value = self.ui
+            if v & CLK_BIT:
+                self.dut.clk.value = 0
+
+    async def timer_read(self, i):
+        assert i == 10, f"TIMER0 word {i} read: only TIMERAWL is expected"
+        now = round(get_sim_time("ns"))
+        await Timer(1000 - now % 1000 if self.spin else COST, unit="ns")
+        self.spin = True
+        us = round(get_sim_time("ns")) // 1000
+        if self.t0 is None:
+            self.t0 = us
+        return us
+
+
+class _Regs:
+    def __init__(self, read, write=None):
+        self.read, self.write = resume(read), write and resume(write)
+
+    def __getitem__(self, i):
+        return self.read(i)
+
+    def __setitem__(self, i, v):
+        self.write(i, v)
+
+
+def load_host(board):
+    """host/mcpu8dac_host.py as a module, with micropython's viper names bound to the register model."""
+    import sys
+    import types
+    mp = types.ModuleType("micropython")
+    mp.viper, mp.const = (lambda f: f), (lambda x: x)
+    sys.modules["micropython"] = mp
+
+    def ptr32(x):
+        if x == 0xD0000000:
+            return _Regs(board.sio_read, board.sio_write)
+        if x == 0x400B0000:
+            return _Regs(board.timer_read)
+        return x  # the stats array
+
+    ns = {"__name__": "mcpu8dac_host", "ptr8": lambda b: b, "ptr32": ptr32}
+    with open(HOST) as f:
+        exec(compile(f.read(), HOST, "exec"), ns)
+    return ns
+
+
+async def host_run(dut, mem, stop, clocks, period=10):
+    """Reset the tile, then serve mem with the host program at 4,000,000 / period Hz. Returns (board, memory, stats)."""
+    h = Host(dut)
+    await h.reset()
+    board = Board(dut)
+    serve = load_host(board)["serve"]
+    buf, stats = bytearray(mem), [0, 0]
+    await bridge(serve)(buf, clocks, period, stop, stats)
+    return board, buf, stats
+
+
+def check_pacing(board, period_ns):
+    """Each rising edge comes after its deadline (the first timer read plus k periods), by less than 1 us plus the cost
+    of one register access. Returns the mean clock period in ns."""
+    e = board.edges
+    for k, t in enumerate(e):
+        due = board.t0 * 1000 + (k + 1) * period_ns
+        assert 0 <= t - due < 1000 + COST, f"edge {k + 1} at {t} ns, due at {due} ns"
+    return (e[-1] - e[0]) / (len(e) - 1)
+
+
+@cocotb.test()
+async def test_host_gcd(dut):
+    """host/mcpu8dac_host.py serves GCD at a 400 kHz clock: the result is right, it stops on the halt loop, edges on time."""
+    import math
+    for a, b in [(48, 18), (126, 124)]:
+        mem, halt = gcd_image(a, b)
+        board, out, (n, late) = await host_run(dut, mem, halt, 10_000)
+        assert out[0x21] == math.gcd(a, b) and out[0x20] == 0, f"gcd({a}, {b}): a = {out[0x20]}, b = {out[0x21]}"
+        assert n < 10_000, "the host did not stop on the halt loop"
+        assert late < 4, f"an edge came {late / 4} us late"
+        mean = check_pacing(board, 2500)
+        dut._log.info(f"host gcd({a}, {b}) = {out[0x21]}: {n} clocks, mean period {mean:.1f} ns, latest edge {late / 4} us")
+
+
+async def host_melody(dut, mem):
+    import melody
+    want_bits, _, halt, want_mem = melody.run(mem)
+    board, out, (n, late) = await host_run(dut, mem, 0x1E, 4_000_000)
+    got = bytes(board.bits[1:n + 1])  # the read after edge k, for k = 1 .. n
+    assert got == want_bits[:n], f"uo[7] differs from the model at clock {next(i for i in range(n) if got[i] != want_bits[i]) + 1}"
+    assert list(out) == list(want_mem), "the memory after the run differs from the model"
+    assert late < 4, f"an edge came {late / 4} us late"
+    mean = check_pacing(board, 2500)
+    # pitch in simulated time: from one DAC load to the next, in microseconds, against the model's clocks x 2.5 us
+    _, loads, _, _ = melody.run(mem)
+    for (c0, _), (c1, _) in zip(loads, loads[1:]):
+        dt = (board.edges[c1 - 1] - board.edges[c0 - 1]) / 1000
+        assert abs(dt - (c1 - c0) * 2.5) < 1, f"loads at clocks {c0} and {c1} are {dt} us apart"
+    return n, halt, mean, late
+
+
+@cocotb.test()
+async def test_host_melody_short(dut):
+    """host/mcpu8dac_host.py plays the melody with 2 half periods a note: uo[7] equals the model on every clock, and each
+    half period lasts its clocks x 2.5 us of simulated time to within 1 us."""
+    import melody
+    mem = melody.image(nbytes=lambda nm: (melody.note_bytes(nm)[0], 256 - 2))
+    n, halt, mean, late = await host_melody(dut, mem)
+    dut._log.info(f"host melody, short: {n} clocks (the model halts at {halt}), mean period {mean:.1f} ns, latest edge {late / 4} us")
+
+
+@cocotb.test(skip=os.environ.get("MELODY") != "full")
+async def test_host_melody_full(dut):
+    """The whole melody through host/mcpu8dac_host.py (run with MELODY=full)."""
+    import melody
+    n, halt, mean, late = await host_melody(dut, melody.image())
+    dut._log.info(f"host melody, full: {n} clocks (the model halts at {halt}), mean period {mean:.1f} ns, latest edge {late / 4} us")

@@ -1,8 +1,12 @@
 ## How it works
 
-MCPU8 DAC is a complete 8-bit CPU with a digital-to-analog converter (DAC) in a micro tile. The CPU is MCPU, the minimal CPU Tim Böscke designed to fit a 32-macrocell CPLD: four instructions, an 8-bit accumulator with a carry flag, a 6-bit program counter, and a 64-byte memory that holds both the program and its data. The CPU is on the chip. The memory is outside it, in whatever drives the pins: on the Tiny Tapeout demo board that is the RP2040, which keeps the 64 bytes in an array.
+MCPU8 DAC is a complete 8-bit CPU with a digital-to-analog converter (DAC) in a micro tile. The CPU is MCPU, the minimal CPU Tim Böscke designed to fit a 32-macrocell CPLD: four instructions, an 8-bit accumulator with a carry flag, a 6-bit program counter, and a 64-byte memory that holds both the program and its data. The CPU is on the chip. The memory is outside it, in whatever drives the pins: on the Tiny Tapeout demo board that is the board's microcontroller (an RP2350B on the current ETR demo board, v3, for TT09 and later shuttles; the boards of TT04 to TT08 had an RP2040), which keeps the 64 bytes in an array.
 
 The DAC is a first-order sigma-delta modulator with its own output pin, `uo[7]`. A program sets its 8-bit value by storing to address 63. With a resistor and a capacitor on `uo[7]`, the CPU drives an analog voltage.
+
+![Block diagram](images/block-diagram.png)
+
+*Block diagram. Left: the demo board, which only serves the memory and drives the clock and reset. Middle: the CPU (decode, phase state machine, program counter, address register, ALU, accumulator and carry) and the output mux that puts the address, the accumulator or acc[7] on `uo[6:0]`. Right: the sigma-delta DAC, loaded by a store to address 63, on `uo[7]`.*
 
 **Instructions.** Each instruction is one byte: the top two bits are the opcode, the low six bits a memory address `a`.
 
@@ -27,13 +31,41 @@ The other operations come from short sequences. With the constants 0x00, 0xFF an
 
 WR is 1 only in the address phase of a store (STA), where A is the store's target. The carry flag is not on a pin. After reset the CPU is in an address phase with A = 0, and the accumulator, the carry and the DAC are 0.
 
+The three timing diagrams below show each kind of step clock by clock. They follow `src/project.v`; the waveforms further down show the same sequences from simulation.
+
+![Bus timing of NOR and ADD](images/bus-add.png)
+
+![Bus timing of STA](images/bus-sta.png)
+
+![Bus timing of JCC](images/bus-jcc.png)
+
+*Bus timing of each kind of step. The CPU changes its outputs at the rising clock edge; the host has the rest of the clock to read them and, in an address phase, to put mem[A] on `ui_in`. The CPU takes `ui_in` at the edge that ends the data phase.*
+
 **Steps per instruction.** NOR, ADD and STA take 2 steps: the fetch, then the operand. JCC takes 1 step when taken and 2 when not taken (the second shows the jump target on the bus and stores nothing). A step that stores takes 3 clocks, every other step 2.
 
 **Loading a program.** The program is whatever the host holds in its 64 bytes. To load one, write the bytes into the host's array and pulse `rst_n`; the CPU starts at address 0. A program can also be changed while it runs, and the host sees every store, so any address it watches works as an output port and any byte it updates works as an input port.
 
+### Waveforms from simulation
+
+These are drawn from the VCD files of the cocotb tests (`test/test.py`), by `docs/figures/waves.py`. The first three tests clock the tile at 10 MHz; the melody slice is from `test_host_melody_short`, where `host/mcpu8dac_host.py` paces the clock at 400 kHz. In the windows shown, `uo_out` sampled once a clock is the same in the RTL and the gate-level run (37 clocks after reset, 200 clocks of the ramp), and the 26 DAC loads of the melody have the same values, at times 1.0 ns apart at most (the netlist's gate delays).
+
+![Reset and the first steps, RTL](images/wave-reset-rtl.png)
+
+![Reset and the first steps, gate level](images/wave-reset-gl.png)
+
+*The first steps after reset, RTL above and REDA's gate-level netlist below. The program is `NOR 3E`, `ADD 20`, `STA 3F`, `JCC 04` with mem[0x20] = 0x80. `phase` is A (address), D (data) or S (store). After `ADD 20` the accumulator is 0x80; `STA 3F` shows WR and A = 3F (uo 0x7F) in its address phase and acc[7] = 1 on uo[0] in its store phase, and the DAC takes 0x80 at the end of the store phase. Two clocks later `uo[7]` starts to alternate, as it does for a value of 128.*
+
+![The DAC output](images/wave-dac.png)
+
+*Top: at a value of 128 the DAC output alternates on every clock. Bottom: the ramp program of test 4 stores 0x20, 0x40, ... 0xE0 to address 63, one store every 24 clocks; the count of ones under each step is value / 256 of its clocks (3 of 24 at 0x20, 21 of 24 at 0xE0). Gate-level run.*
+
+![A slice of the melody](images/wave-melody.png)
+
+*Notes 2 and 3 (D3, then C3) of the short melody, two half periods a note, as the host program plays it at 400 kHz in the gate-level run. A high half period of D3 lasts 3.410 ms (1,364 clocks); the low half period and the gap after it last 11.263 ms together; C3's half period lasts 3.815 ms (1,526 clocks). At 0xFF the output is low for one clock in 256, which the filter (bottom, the 1 kOhm / 22 nF of the listening circuit) barely shows.*
+
 ## How to test
 
-On the Tiny Tapeout demo board, with the demo board's MicroPython SDK, the RP2040 is the memory and the clock. Select the project and stop the automatic clock. This loop runs the CPU:
+On the Tiny Tapeout demo board, with the demo board's MicroPython SDK, the board's microcontroller is the memory and the clock. Select the project and stop the automatic clock. This loop runs the CPU:
 
 ```python
 def run(mem, steps):
@@ -121,12 +153,19 @@ The CPU can play the first line of "Mary Had a Little Lamb" (E D C D E E E, D D 
 | 0x3E | the delay of the note playing |
 | 0x3F | the DAC |
 
-How it plays:
-- **The square wave.** Each half period the program stores NOT (the DAC byte) to address 63, so the DAC goes between 0 and 255. At 0 the pin is low. At 255 it is high but for one clock in 256. The sound is a square wave.
-- **The pitch.** A half period is 6k + 38 clocks for a delay of k passes.
-- **The next note.** It is read by adding 2 to the address fields of the two `ADD` instructions at 0x00 and 0x03.
-- **Between notes.** The DAC is 0 for 3,147 clocks (7.9 ms at 400 kHz), so repeated notes are heard as separate notes.
-- **The end.** After the last note the program reads 0x3E and 0x3F as one more note. The DAC byte is 0 in the gap, and a count of 0 ends the song: the program stops in a loop at 0x1E.
+### How it plays
+
+The whole tune is worked out by the CPU on this chip: which note comes next, its pitch, how long it lasts and the pause after it. Nothing about the music is computed anywhere else. The demo board's microcontroller only acts as the CPU's 64-byte memory: each clock it reads the address on the CPU's pins and answers with the byte stored there, and when the CPU stores a byte, it writes that byte into its array. It runs the same loop for the melody as for GCD or Fibonacci.
+
+The 64 bytes hold the program (31 bytes), three constants, two counters, the DAC byte and the song: 13 notes of two bytes each. Step by step, the CPU:
+
+1. **Reads the next note.** The instructions at 0x00 and 0x03 are `ADD` with the song's address in their address field. After each note the program adds 2 to those two instruction bytes, so they point at the next note. The program rewrites its own instructions; MCPU has no other way to index memory.
+2. **Sets the pitch.** A note's first byte is 256 minus k, a delay count. Each half period the CPU flips the DAC between 0 and 255 by storing NOT (the DAC byte) to address 63, then counts from 256 - k up to 256 in a two-instruction loop. A half period lasts 6k + 38 clocks: for E3, k = 196 gives 1,214 clocks, which at a 400 kHz clock is 164.74 Hz against 164.81 Hz.
+3. **Sets the length.** A note's second byte is 256 minus the number of half periods. The CPU counts it up to 256, one count a half period: 99 half periods make a quarter note of E3, 0.3 s.
+4. **Leaves a gap.** It stores 0 to the DAC and runs two more loops of 256 passes. The DAC stays 0 for about 7.9 ms (3,147 clocks at 400 kHz), so repeated notes are heard as separate notes.
+5. **Stops.** After the last note the two `ADD`s point at 0x3E and 0x3F, the delay byte and the DAC byte. The DAC byte is 0 after the gap, and a length of 0 ends the song: the CPU jumps to 0x1E and stays there.
+
+The sound is a square wave: at a DAC value of 0 the pin is low, and at 255 it is high but for one clock in 256. The program, address by address:
 
 ```
 00  ADD song      acc = 256 - k (the address field is the song pointer)
@@ -169,7 +208,53 @@ How it plays:
 | E3 (164.81 Hz) | 164.74 Hz, -0.7 cents | 1,214 clocks | 99 / 198 |
 | G3 (196.00 Hz) | 195.69 Hz, -2.7 cents | 1,022 clocks | 118 / 235 |
 
-**The clock.** At a 400 kHz clock a quarter note lasts 0.3 s and the line lasts 4.9 s (1,961,965 clocks). Pitch and tempo both scale with the clock: at 200 kHz the same bytes play an octave lower and half as fast. The MicroPython loop above manages a few thousand steps a second, so it is far too slow for sound. The memory has to be served by a program that keeps up with the clock: about 160,000 steps a second at 400 kHz. That can be a C loop on the RP2040 that does what `run()` does, or a PIO (programmable I/O) state machine with DMA (direct memory access) for the lookup. At 125 MHz the RP2040 has about 310 of its cycles per tile clock at 400 kHz. That host loop is not part of this repository and has not been run on a board.
+**The clock.** At a 400 kHz clock a quarter note lasts 0.3 s and the line lasts 4.9 s (1,961,965 clocks). Pitch and tempo both scale with the clock: at 200 kHz the same bytes play an octave lower and half as fast. The MicroPython loop above manages a few thousand steps a second, so it is far too slow for sound. The memory has to be served by a program that keeps up with a 400 kHz clock, about 160,000 steps a second: the fast host below.
+
+### The fast host
+
+`host/mcpu8dac_host.py` serves the memory at a 400 kHz tile clock on the current demo board (TTDB v3, with an RP2350B). **It has not been run on a board.** It has been run in simulation against the RTL and the gate-level netlist, and its machine code has been counted against the clock period, as described below.
+
+It is MicroPython. Its loop, `serve()`, is a viper function, which MicroPython compiles to machine code. The loop reads and writes the RP2350's GPIO registers directly: `uo_out` is GPIO 33 to 40, `ui_in` GPIO 17 to 24 and the project clock GPIO 16 (from tt-micropython-firmware's `gpio_map_dbv3.py`). Each tile clock goes like this:
+
+1. Wait for the clock's deadline on the RP2350's microsecond timer, then raise the clock. The deadlines are kept in quarter microseconds, 10 apart at 400 kHz. The timer counts whole microseconds, so edges come 2 or 3 us apart and average 2.5 us.
+2. Lower the clock, read `uo_out` and do the phase's work: in an address phase, put mem[A] on `ui_in`; in a store phase, write the accumulator into mem[A].
+3. Stop when the CPU shows the same address in two address phases in a row: that is the halt loop, 0x1E for the melody.
+
+An edge that comes late, for example because of an interrupt, does not move the later deadlines, so the next clocks come sooner until the loop is on time again and pitch and tempo stay right on average. `play()` reports the latest edge. To play the melody, copy the file to the board (for example `mpremote cp host/mcpu8dac_host.py :`) and, at the board's REPL:
+
+```python
+import mcpu8dac_host as h
+# select the project first, as for any other project
+song = [0x64, 0xBE, 0x1F, 0x65, 0xA2, 0x5F, 0xDE, 0x1F,
+        0x40, 0x61, 0x80, 0x60, 0x83, 0x1F, 0x3F, 0xBF,
+        0x1F, 0x7E, 0x60, 0xD2, 0x62, 0x60, 0xA2, 0xCD,
+        0xBF, 0x60, 0xD9, 0x60, 0xDB, 0xC0, 0xDE, 0xFF,
+        0x01, 0x02, 0x00, 0x00, 0x3C, 0x9D, 0x23, 0xA8,
+        0x08, 0xB2, 0x23, 0xA8, 0x3C, 0x9D, 0x3C, 0x9D,
+        0x3C, 0x3A, 0x23, 0xA8, 0x23, 0xA8, 0x23, 0x50,
+        0x3C, 0x9D, 0x5C, 0x8A, 0x5C, 0x15, 0x00, 0x00]
+mem, clocks, late_us = h.play(song)  # resets the tile, plays 4.9 s
+print(clocks, late_us)  # clocks run; latest edge in us
+```
+
+**The cycle budget.** One tile clock at 400 kHz is 375 cycles of the RP2350 at its default 150 MHz. `host/budget/` holds the Thumb-2 code of `serve()` as `mpy-cross -march=armv7emsp` (MicroPython 1.29.0) compiles it, disassembled with capstone, and `budget.py`, which counts each path through one clock. The bound charges 2 cycles for every instruction, 2 more for each taken branch and 10 more for the timer read. It is an upper bound from the instruction count, not a measurement.
+
+| Path through one tile clock | Instructions | Cycles, at most | Of 375 at 150 MHz |
+|---|---|---|---|
+| Address phase (the longest) | 124 | 268 | 71 % |
+| Store phase | 109 | 238 | 63 % |
+| Data phase | 103 | 228 | 61 % |
+
+The clock stays high for 19 instructions, at least 127 ns at 150 MHz, and `uo_out` is read after that. If the firmware runs the RP2350 at another speed, the budget scales with it: at 125 MHz one clock is 312 cycles, still above 268.
+
+**In simulation.** `test/test.py` runs `host/mcpu8dac_host.py` unchanged under CPython against the tile. It swaps in a model of the four RP2350 registers `serve()` uses (GPIO input, GPIO set, GPIO clear and the timer), wired to the tile's pins as on the board. Each register access takes 40 ns of simulated time, and the timer counts simulated microseconds. So these tests check the program's bus protocol and its pacing; speed on the real chip is the budget above.
+
+| Test | RTL | Gate level |
+|---|---|---|
+| `test_host_gcd`: GCD(48, 18) and GCD(126, 124), 171 and 2,081 clocks | pass | pass |
+| `test_host_melody_short`: the melody with two half periods a note, 73,783 clocks | pass | pass |
+
+In each melody run, `uo[7]` equals the clock-exact model of the program on every clock, and the memory after the run equals the model's. Each interval between DAC loads lasts its clocks x 2.5 us of simulated time, to within 1 us. Every rising edge comes after its deadline by less than 1 us plus one 40 ns register access, the mean clock period is 2,500.0 ns, and the latest edge `play()` reports is 0.5 us.
 
 **Listening.** Put a 1 kOhm resistor from `uo[7]` to a 22 nF capacitor to ground (a 7.2 kHz low-pass), then a 10 uF capacitor in series from that node to the input of a small amplifier or powered speaker. Headphones straight on that node through the 10 uF capacitor should be quiet but audible, and a piezo buzzer from `uo[7]` to ground should also play it. None of this has been tried on hardware yet.
 
@@ -207,10 +292,12 @@ Tests to try, all checked in the cocotb tests on both the RTL and the gate-level
 8. **Program load.** Run part of GCD, write the Fibonacci program into the same array, pulse `rst_n`: the Fibonacci sequence comes out.
 9. **Each instruction alone**: NOR, ADD with and without carry, STA with WR on the pins and acc[7] in the store phase, JCC taken and not taken.
 10. **Melody.** The melody program above with two half periods a note: every DAC load at the clock the model gives. The whole song runs with `MELODY=full` (see above).
+11. **The fast host, GCD.** `host/mcpu8dac_host.py` serves GCD(48, 18) and GCD(126, 124) at a paced 400 kHz clock: the results are 6 and 2, and it stops on the halt loop.
+12. **The fast host, melody.** The same program plays the short melody: `uo[7]` equals the model on every clock, and each half period lasts its clocks x 2.5 us of simulated time.
 
 ## External hardware
 
-The demo board's RP2040 serves the memory. For the DAC, a 10 kOhm resistor and a 100 nF capacitor on `uo[7]`, and a meter. For the melody, a 1 kOhm resistor, a 22 nF and a 10 uF capacitor, and an amplifier, powered speaker or headphones; or a piezo buzzer.
+The demo board's microcontroller serves the memory. For the DAC, a 10 kOhm resistor and a 100 nF capacitor on `uo[7]`, and a meter. For the melody, a 1 kOhm resistor, a 22 nF and a 10 uF capacitor, and an amplifier, powered speaker or headphones; or a piezo buzzer.
 
 ## Results
 
@@ -220,10 +307,10 @@ REDA. Tiny Tapeout's precheck is Tiny Tapeout's own.
 
 | Check | Result |
 |---|---|
-| cocotb tests, RTL | 9 of 9 pass: reset state, GCD of five pairs, program load (GCD, then Fibonacci after a reload and reset), each instruction alone, DAC ones per 256 clocks for seven values, DAC alternation at 128, a ramp program, reset clearing the DAC, the melody program (2 half periods a note); the DAC output checked against a register model on every clock of every test |
-| cocotb tests, gate-level netlist of REDA's layout | 9 of 9 pass, the same tests |
-| The whole melody (`MELODY=full`), RTL and gate level | pass on both: 1,961,965 clocks, every DAC load as the model gives, the same `uo[7]` stream from RTL and gate level; pitches E3 D3 C3 D3 E3 E3 E3 D3 D3 D3 E3 G3 G3, each within 4 cents |
-| cocotb tests, gate level with REDA's SDF delays at ss, tt and ff | 9 of 9 pass at each corner (the whole melody is not run with SDF) |
+| cocotb tests, RTL | 11 of 11 pass: reset state, GCD of five pairs, program load (GCD, then Fibonacci after a reload and reset), each instruction alone, DAC ones per 256 clocks for seven values, DAC alternation at 128, a ramp program, reset clearing the DAC, the melody program (2 half periods a note); the DAC output checked against a register model on every clock of these 9; and the fast host program serving GCD and the short melody at a paced 400 kHz clock. 2 more run only with `MELODY=full` |
+| cocotb tests, gate-level netlist of REDA's layout | 11 of 11 pass, the same tests (2 more with `MELODY=full`) |
+| The whole melody (`MELODY=full`, `test_melody_full`), RTL and gate level | pass on both: 1,961,965 clocks, every DAC load as the model gives, the same `uo[7]` stream from RTL and gate level; pitches E3 D3 C3 D3 E3 E3 E3 D3 D3 D3 E3 G3 G3, each within 4 cents |
+| cocotb tests, gate level with REDA's SDF delays at ss, tt and ff | the first 9 pass at each corner (the two fast-host tests and the whole melody are not run with SDF) |
 | Tiny Tapeout precheck (tt-support-tools 21568ef7, local run) | pass, 17 checks, 0 failures, 0 errors (Magic DRC among them) |
 | DRC (REDA) | clean, 436 of 436 rule records evaluated |
 | LVS (REDA) | match, certified, 2,496 devices |
