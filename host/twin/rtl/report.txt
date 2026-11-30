@@ -1,0 +1,6 @@
+stop: the LED went off: the melody ended
+twin cycles: 741739014
+clocks after reset: 1961965
+clock period in clk_sys cycles: min 372, max 381, mean 375.000
+LED on at cycle Some(6001861), off at Some(741738965)
+wall time: 381.8 s

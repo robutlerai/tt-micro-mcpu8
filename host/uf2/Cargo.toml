@@ -1,0 +1,18 @@
+[package]
+name = "mcpu8dac-host"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Bare-metal memory host for MCPU8 DAC on the Tiny Tapeout ETR demo board (RP2350B): serves the tile's 64-byte memory at a paced tile clock"
+
+[dependencies]
+
+[profile.release]
+opt-level = 2
+debug = false
+panic = "abort"
+lto = true
+codegen-units = 1
+
+[profile.dev]
+panic = "abort"

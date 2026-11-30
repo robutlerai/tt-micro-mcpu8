@@ -1,5 +1,7 @@
 # The fast host
 
+Two hosts serve the tile's memory at a 400 kHz clock. `mcpu8dac_host.py` (below) runs on the board's MicroPython. [uf2/](uf2/) is RP2350 firmware that replaces MicroPython; it has run on REDA's RP2350 twin coupled to the tile ([twin/](twin/)). Neither has run on a board.
+
 `mcpu8dac_host.py` serves MCPU8 DAC's 64-byte memory from the Tiny Tapeout demo board (TTDB v3, RP2350B) fast enough
 for the melody: a 400 kHz tile clock, every clock paced off the RP2350's microsecond timer. It is MicroPython; its loop is
 a viper function, which MicroPython compiles to machine code.

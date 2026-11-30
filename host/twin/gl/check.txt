@@ -1,0 +1,11 @@
+clocks after reset: 1961965; the model halts at 1961965
+uo[7] equals the model on every clock: True 
+clock periods in clk_sys cycles (count): {372: 326474, 373: 652930, 374: 326457, 375: 3172, 376: 1, 379: 652921, 381: 9}
+twin time from the first to the last clock: 4.904910 s
+mux inc pulses: 5
+gpio0 [(0.0009333333333333333, '0'), (30.004146666666664, '1')] (ms, level)
+gpio1 [(0.0009933333333333333, '0'), (10.002600000000001, '1')] (ms, level)
+gpio25 [(0.0022800000000000003, '0')] (ms, level)
+gpio26 [(0.00238, '1')] (ms, level)
+gpio14 [(40.00462666666667, '0')] (ms, level)
+gpio11 [(0.0011200000000000001, '0'), (40.012406666666664, '1'), (4944.926433333333, '0')] (ms, level)

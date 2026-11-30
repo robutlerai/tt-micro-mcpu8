@@ -257,6 +257,29 @@ The clock stays high for 19 instructions, at least 127 ns at 150 MHz, and `uo_ou
 
 In each melody run, `uo[7]` equals the clock-exact model of the program on every clock, and the memory after the run equals the model's. Each interval between DAC loads lasts its clocks x 2.5 us of simulated time, to within 1 us. Every rising edge comes after its deadline by less than 1 us plus one 40 ns register access, the mean clock period is 2,500.0 ns, and the latest edge `play()` reports is 0.5 us.
 
+### The host as RP2350 firmware
+
+`host/uf2/mcpu8dac-host.uf2` does the same job as firmware for the board's RP2350B, without MicroPython. It selects the project on the chip's mux the way the board's MicroPython does, resets the tile, and serves the memory at a 400 kHz tile clock that SysTick paces to the cycle (375 cycles of 150 MHz). The source is `host/uf2/src/main.rs`. **It has not been run on a board.**
+
+It has run on REDA's RP2350 twin, configured as an RP2350B, with the twin's pins coupled to the tile in Icarus. There were two runs, one with the RTL and one with the gate-level netlist (`host/twin/`), and the results were the same in both:
+
+- The whole melody played: 1,961,965 tile clocks, with `uo[7]` equal to the clock-exact model on every clock.
+- The mean clock period was 375.000 cycles (400.000 kHz); single periods ranged from 372 to 381 cycles.
+- The pitches read from `uo[7]` were E3 D3 C3 D3 E3 E3 E3 D3 D3 D3 E3 G3 G3, each within 3.4 cents.
+
+Flashing it replaces the board's MicroPython firmware; to go back, flash the Tiny Tapeout MicroPython UF2 again. The steps (`host/uf2/README.md` has the details):
+
+1. Put the project's mux address into the UF2. Tiny Tapeout publishes it in the shuttle's project index:
+
+   ```sh
+   curl -o ttsky26e.json "https://index.tinytapeout.com/ttsky26e.json?fields=address,subtile_addr,subtile_addr_bits"
+   python3 host/uf2/configure.py host/uf2/mcpu8dac-host.uf2 mcpu8dac-host-ttsky26e.uf2 --index ttsky26e.json
+   ```
+
+2. Set all `ui_in` DIP switches off and wire the listening circuit below to `uo[7]`.
+3. Hold the RP2350's BOOTSEL button while plugging in USB, then copy `mcpu8dac-host-ttsky26e.uf2` to the `RP2350` drive.
+4. The LED is on while the melody plays, and it plays again after a second. If the LED blinks fast, the UF2 was not configured.
+
 **Listening.** Put a 1 kOhm resistor from `uo[7]` to a 22 nF capacitor to ground (a 7.2 kHz low-pass), then a 10 uF capacitor in series from that node to the input of a small amplifier or powered speaker. Headphones straight on that node through the 10 uF capacitor should be quiet but audible, and a piezo buzzer from `uo[7]` to ground should also play it. None of this has been tried on hardware yet.
 
 **What was checked, in simulation.** cocotb runs the whole song on the RTL and on REDA's gate-level netlist. Every DAC load matches a clock-exact model of the program, and `uo[7]` is compared with the DAC's register model on every clock. `test/melody_wav.py` turns the recorded `uo[7]` stream (1,961,965 clocks) into what the 1 kOhm / 22 nF filter gives, writes [docs/audio/melody.wav](audio/melody.wav) at 48 kHz, and finds each note's pitch with an FFT. The notes read E3 D3 C3 D3 E3 E3 E3 D3 D3 D3 E3 G3 G3, each within 4 cents.
@@ -312,6 +335,7 @@ REDA. Tiny Tapeout's precheck is Tiny Tapeout's own.
 | cocotb tests, gate-level netlist of REDA's layout | 11 of 11 pass, the same tests (2 more with `MELODY=full`) |
 | The whole melody (`MELODY=full`, `test_melody_full`), RTL and gate level | pass on both: 1,961,965 clocks, every DAC load as the model gives, the same `uo[7]` stream from RTL and gate level; pitches E3 D3 C3 D3 E3 E3 E3 D3 D3 D3 E3 G3 G3, each within 4 cents |
 | cocotb tests, gate level with REDA's SDF delays at ss, tt and ff | the first 9 pass at each corner (the two fast-host tests and the whole melody are not run with SDF) |
+| RP2350 firmware (`host/uf2`) on REDA's RP2350 twin, coupled to the tile in Icarus | the whole melody on the RTL and on the gate-level netlist: 1,961,965 clocks, `uo[7]` equal to the model on every clock, mean clock period 375.000 cycles of 150 MHz; not run on a board |
 | Tiny Tapeout precheck (tt-support-tools 21568ef7, local run) | pass, 17 checks, 0 failures, 0 errors (Magic DRC among them) |
 | DRC (REDA) | clean, 436 of 436 rule records evaluated |
 | LVS (REDA) | match, certified, 2,496 devices |

@@ -14,7 +14,7 @@ REDA's timing (extracted parasitics with crosstalk), and the gate-level tests pa
 - Datasheet: [docs/info.md](docs/info.md)
 - Design: [src/project.v](src/project.v)
 - Tests (cocotb, RTL and gate level): [test/](test/)
-- Fast host for the demo board (not yet run on a board): [host/](host/)
+- Fast hosts for the demo board, a MicroPython one and RP2350 firmware (UF2) checked on REDA's RP2350 twin; neither run on a board yet: [host/](host/)
 - Figure sources (block diagram, WaveDrom timing, waveform plots): [docs/figures/](docs/figures/)
 - Credits and licences: [NOTICE](NOTICE)
 
