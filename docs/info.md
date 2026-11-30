@@ -253,6 +253,7 @@ The clock stays high for 19 instructions, at least 127 ns at 150 MHz, and `uo_ou
 |---|---|---|
 | `test_host_gcd`: GCD(48, 18) and GCD(126, 124), 171 and 2,081 clocks | pass | pass |
 | `test_host_melody_short`: the melody with two half periods a note, 73,783 clocks | pass | pass |
+| `test_host_melody_full` (`MELODY=full`): the whole melody, 1,961,965 clocks, 4.905 s of simulated time | pass | not run |
 
 In each melody run, `uo[7]` equals the clock-exact model of the program on every clock, and the memory after the run equals the model's. Each interval between DAC loads lasts its clocks x 2.5 us of simulated time, to within 1 us. Every rising edge comes after its deadline by less than 1 us plus one 40 ns register access, the mean clock period is 2,500.0 ns, and the latest edge `play()` reports is 0.5 us.
 
