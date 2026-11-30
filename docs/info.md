@@ -61,7 +61,7 @@ These are drawn from the VCD files of the cocotb tests (`test/test.py`), by `doc
 
 ![A slice of the melody](images/wave-melody.png)
 
-*Notes 2 and 3 (D3, then C3) of the short melody, two half periods a note, as the host program plays it at 400 kHz in the gate-level run. A high half period of D3 lasts 3.410 ms (1,364 clocks); the low half period and the gap after it last 11.263 ms together; C3's half period lasts 3.815 ms (1,526 clocks). At 0xFF the output is low for one clock in 256, which the filter (bottom, the 1 kOhm / 22 nF of the listening circuit) barely shows.*
+*Notes 2 and 3 (D3, then C3) of the short melody, two half periods a note, as the host program plays it at 400 kHz in the gate-level run. A high half period of D3 lasts 3.410 ms (1,364 clocks, the D3 row of the pitch table below); the low half period and the gap after it last 11.263 ms together; C3's half period lasts 3.815 ms (1,526 clocks). The host paces the clock at exactly 400 kHz on average, so these are the table's clocks x 2.5 us. At 0xFF the output is low for one clock in 256, which the filter (bottom, the 1 kOhm / 22 nF of the listening circuit) barely shows.*
 
 ## How to test
 

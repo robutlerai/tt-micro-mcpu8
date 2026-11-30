@@ -4,7 +4,7 @@
 // mcpu8dac-host: bare-metal firmware for the RP2350B of the Tiny Tapeout ETR demo board (v3) that serves MCPU8 DAC's
 // 64-byte memory and drives its clock, so the CPU on the chip plays the melody at a 400 kHz tile clock.
 //
-// NOT YET RUN ON A BOARD. It has run on REDA's RP2350 twin (reda-mcu-rp2350), with the twin's pins coupled to the tile's
+// NOT YET RUN ON A BOARD. It has run on REDA's RP2350 twin, with the twin's pins coupled to the tile's
 // RTL in Icarus (host/twin/). Flashing this UF2 replaces the board's MicroPython firmware; to go back, flash the Tiny
 // Tapeout MicroPython UF2 again.
 //
